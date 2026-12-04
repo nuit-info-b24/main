@@ -760,3 +760,7 @@ body.light #intro .intro-top .brand { color: #fff; }
 @keyframes q-blink { 50% { box-shadow: 0 0 6px rgba(255,70,50,.3); } }
 @media (prefers-reduced-motion: reduce) { #quake .q-alert { animation: none; } }
 @media (max-width: 600px) { #quake .q-bar { bottom: 14vh; } #quake .q-cap { bottom: 20vh; } #quake .q-skip { right: 50%; transform: translateX(50%); bottom: 4vh; } }
+
+/* bouton « Jouer au jeu » de l'accueil */
+#btn-game.game { background: linear-gradient(135deg, #8f6bff, #c98bff); color: #fff; border-color: transparent; box-shadow: 0 6px 24px rgba(143,107,255,.35); }
+#btn-game.game:hover, #btn-game.game:focus-visible { filter: brightness(1.08); }

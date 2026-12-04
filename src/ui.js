@@ -226,6 +226,7 @@ export function createUI(api) {
   $('#hud-settings').addEventListener('click', () => openOverlay('#settings'));
   $('#hud-help').addEventListener('click', () => openGuide('start'));
   // voyage vers 2046 : traverser le portail et regarder le journal du futur
+  $('#btn-game').addEventListener('click', e => { location.href = e.currentTarget.dataset.href; });
   $('#btn-2046').addEventListener('click', () => { hideIntro(); api.start(); api.travel(); });
   $('#hud-2046').addEventListener('click', () => { closePanel(); api.travel(); });
   $('#hud-expo').addEventListener('click', () => { renderExpo(); openOverlay('#expo'); });
