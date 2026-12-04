@@ -1,7 +1,9 @@
 // Accueil : la Terre en 3D, avec les lieux des réussites de l'Humanité. — Licence MIT.
+// Ouverture (fissure, secousse, Terre coupée en deux) portée depuis github.com/nuit-info-b24/main-project (EarthModel, EarthHalf, EarthCrack).
 // Continents : Natural Earth (domaine public) via le paquet world-atlas (ISC), chargé depuis jsDelivr.
 // Si le réseau échoue, des continents procéduraux prennent le relais.
 import * as THREE from 'three';
+import { createEarthHalfGeometry, createFractureCapGeometry, createCrackRibbonGeometry, getSeamAngleOffset } from './earthsplit.js';
 
 const ATLAS = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json';
 
@@ -127,6 +129,10 @@ export function createEarthIntro(host, { calm = () => false, light = () => false
   const globe = new THREE.Group(); scene.add(globe);
   globe.rotation.z = 0.41; // inclinaison de l'axe terrestre (23,4°)
   const spin = new THREE.Group(); globe.add(spin);
+  // la planète en deux moitiés (géométries de l'équipe, rayon 2 → échelle 0,5)
+  const planet = new THREE.Group(); planet.scale.setScalar(0.5); spin.add(planet);
+  const halves = { left: new THREE.Group(), right: new THREE.Group() };
+  planet.add(halves.left, halves.right);
 
   const sunDir = new THREE.Vector3(-1, 0.35, 0.9).normalize();
   const earthMat = new THREE.ShaderMaterial({
@@ -146,16 +152,87 @@ export function createEarthIntro(host, { calm = () => false, light = () => false
         #include <colorspace_fragment>
       }`,
   });
-  const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), earthMat); spin.add(earth);
   const cloudMat = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.6, depthWrite: false });
-  const cloudMesh = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 64), cloudMat); spin.add(cloudMesh); cloudMesh.visible = false;
+  // coupe de la fracture : croûte basaltique, manteau chaud, veines incandescentes (shader de l'équipe)
+  const NOISE = `float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p), u = f * f * (3. - 2. * f);
+      return mix(mix(hash(i), hash(i + vec2(1., 0.)), u.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), u.x), u.y); }`;
+  const capMat = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    uniforms: { uGlow: { value: 0 }, uSunDir: { value: new THREE.Vector3(7.5, 2.8, 5.2).normalize() } },
+    vertexShader: `varying vec3 vNormalWorld; varying vec3 vPosLocal;
+      void main(){ vPosLocal = position; vNormalWorld = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `uniform float uGlow; uniform vec3 uSunDir; varying vec3 vNormalWorld; varying vec3 vPosLocal; ${NOISE}
+      void main(){
+        float dc = clamp(length(vPosLocal.yz) / 2., 0., 1.);
+        float rock = noise(vPosLocal.yz * 7.5) * .65 + noise(vPosLocal.yz * 19.) * .35;
+        vec3 crust = vec3(.055, .068, .095) * (.75 + rock * .55), mantle = vec3(.16, .07, .045) * (.8 + rock * .5);
+        vec3 base = mix(mantle, crust, smoothstep(.32, .92, dc));
+        vec3 lit = base * (.35 + max(dot(normalize(vNormalWorld), normalize(uSunDir)), 0.) * .95);
+        float vein = smoothstep(.62, .92, rock);
+        float heat = (1. - smoothstep(0., .88, dc)) * .55 + vein * .45;
+        vec3 glow = mix(vec3(.95, .36, .12), vec3(1., .78, .48), vein);
+        gl_FragColor = vec4(clamp(lit + glow * heat * (.28 + uGlow * .95), 0., 1.), 1.);
+      }`,
+  });
+  // liseré atmosphérique de chaque moitié (Fresnel)
+  const rimMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uSunDir: { value: sunDir }, uIntensity: { value: 0.55 } },
+    vertexShader: `varying vec3 vN; varying vec3 vV;
+      void main(){ vec4 w = modelMatrix * vec4(position, 1.); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform vec3 uSunDir; uniform float uIntensity; varying vec3 vN; varying vec3 vV;
+      void main(){ vec3 N = normalize(vN); float f = pow(1. - clamp(dot(N, normalize(vV)), 0., 1.), 3.6);
+        float sw = smoothstep(-.45, .75, dot(N, normalize(uSunDir)));
+        gl_FragColor = vec4(mix(vec3(.11, .28, .62), vec3(.32, .68, 1.), sw), clamp(f * (.28 + sw * .72) * uIntensity, 0., 1.)); }`,
+  });
+  const small = Math.min(innerWidth, innerHeight) < 700;
+  const wS = small ? 44 : 72, hS = small ? 64 : 104;
+  const geos = [], G = g => (geos.push(g), g);
+  const cloudMeshes = [];
+  for (const side of ['left', 'right']) {
+    const grp = halves[side];
+    grp.add(new THREE.Mesh(G(createEarthHalfGeometry(side, 2, wS, hS)), earthMat));
+    const cl = new THREE.Mesh(G(createEarthHalfGeometry(side, 2.03, wS, hS)), cloudMat); cl.visible = false; cloudMeshes.push(cl); grp.add(cl);
+    grp.add(new THREE.Mesh(G(createFractureCapGeometry(side, 1.998, hS, small ? 6 : 10)), capMat));
+    grp.add(new THREE.Mesh(G(createEarthHalfGeometry(side, 2.09, (wS * 0.75) | 0, (hS * 0.75) | 0)), rimMat));
+  }
+
+  // la fissure lumineuse le long de la couture (shader de l'équipe)
+  const crackMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uProgress: { value: 0 }, uGlow: { value: 0 }, uSplitFade: { value: 1 }, uTime: { value: 0 } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `uniform float uProgress; uniform float uGlow; uniform float uSplitFade; uniform float uTime; varying vec2 vUv; ${NOISE}
+      void main(){
+        float dc = abs(vUv.y - .5) * 2.;
+        float tip = noise(vec2(vUv.y * 18., 1.5)) * .08;
+        float reach = uProgress * 1.08;
+        float vMask = 1. - smoothstep(reach - .14, reach, dc + tip);
+        float jag = (noise(vec2(vUv.y * 34., 4.2)) - .5) * .24;
+        float xd = abs((vUv.x - .5) + jag);
+        float ws = .045 + uProgress * .085;
+        float core = 1. - smoothstep(0., ws, xd);
+        float halo = 1. - smoothstep(ws * .6, ws * 3.8, xd);
+        float br = smoothstep(.68, .88, noise(vec2(vUv.x * 22., vUv.y * 46.))) * halo * .55;
+        float pulse = .92 + .08 * sin(uTime * 4.5 + vUv.y * 16.);
+        vec3 col = mix(vec3(.32, .72, 1.), vec3(.95, .36, .12), smoothstep(0., .6, halo));
+        col = mix(col, vec3(1., .86, .62), core);
+        float a = (core * .98 + halo * .42 * uGlow + br * uGlow) * vMask * pulse * uSplitFade;
+        if (a < .005) discard;
+        gl_FragColor = vec4(clamp(col * (1.1 + uGlow * .75), 0., 1.), clamp(a, 0., 1.));
+      }`,
+  });
+  const crack = new THREE.Mesh(G(createCrackRibbonGeometry(2.012, small ? 72 : 128, 0.055)), crackMat);
+  crack.visible = false; planet.add(crack);
+
   // halo atmosphérique
   const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.1, 64, 48), new THREE.ShaderMaterial({
     side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { sun: { value: sunDir } },
+    uniforms: { sun: { value: sunDir }, fade: { value: 1 } },
     vertexShader: `varying vec3 vN; varying vec3 vW; void main(){ vN = normalize(mat3(modelMatrix) * normal); vW = (modelMatrix * vec4(position,1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW,1.); }`,
-    fragmentShader: `uniform vec3 sun; varying vec3 vN; varying vec3 vW; void main(){
-      vec3 v = normalize(cameraPosition - vW); float i = pow(clamp(-dot(vN, v) / 0.42, 0., 1.), 3.) * 0.75;
+    fragmentShader: `uniform vec3 sun; uniform float fade; varying vec3 vN; varying vec3 vW; void main(){
+      vec3 v = normalize(cameraPosition - vW); float i = pow(clamp(-dot(vN, v) / 0.42, 0., 1.), 3.) * 0.75 * fade;
       float l = 0.3 + 0.7 * smoothstep(-0.35, 0.5, dot(vN, sun));
       gl_FragColor = vec4(clamp(vec3(.32,.62,1.) * i * l, 0., 1.), clamp(i * l, 0., 1.)); }`,
   }));
@@ -180,12 +257,30 @@ export function createEarthIntro(host, { calm = () => false, light = () => false
     s.position.copy(toVec(p.lat, p.lon, 1.02)); s.scale.setScalar(0.07); s.userData = { ...p, phase: i * 0.7 }; spin.add(s); return s;
   });
 
+  // braises, brume et éclats de roche le long de la couture (comme dans EarthCrack de l'équipe)
+  const PN = small ? 70 : 220;
+  const pBase = new Float32Array(PN * 3), pVel = new Float32Array(PN * 3), pPos = new Float32Array(PN * 3), pCol = new Float32Array(PN * 3);
+  const pal = [new THREE.Color('#ff9d5c'), new THREE.Color('#8cd0ff'), new THREE.Color('#cbd5e1')];
+  for (let i = 0; i < PN; i++) {
+    const th = 0.25 + Math.random() * (Math.PI - 0.5);
+    const ph = Math.PI * 0.5 + getSeamAngleOffset(th, false) + (Math.random() - 0.5) * 0.04;
+    const r = 2 + (Math.random() - 0.3) * 0.05;
+    pBase.set([-Math.cos(ph) * Math.sin(th) * r, Math.cos(th) * r, Math.sin(ph) * Math.sin(th) * r], i * 3);
+    pVel.set([(Math.random() < 0.5 ? -1 : 1) * (0.45 + Math.random() * 1.4), (Math.random() - 0.5) * 0.45, 0.25 + Math.random() * 0.9], i * 3);
+    const roll = Math.random(), c = pal[roll < 0.35 ? 0 : roll < 0.72 ? 1 : 2]; pCol.set([c.r, c.g, c.b], i * 3);
+  }
+  pPos.set(pBase);
+  const pGeo = G(new THREE.BufferGeometry());
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+  const pMat = new THREE.PointsMaterial({ size: 0.075, map: dot, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const sparks = new THREE.Points(pGeo, pMat); sparks.visible = false; planet.add(sparks);
+
   // textures (asynchrone)
   const useTex = ({ day, night, clouds }) => {
     // textures « linéaires » (pas de format sRGB : certains pilotes génèrent mal les mipmaps sRGB) ; décodage dans le shader
-    const mk = c => { const t = new THREE.CanvasTexture(c); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; };
+    const mk = c => { const t = new THREE.CanvasTexture(c); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; return t; };
     earthMat.uniforms.day.value = mk(day); earthMat.uniforms.night.value = mk(night);
-    cloudMat.map = mk(clouds); cloudMat.alphaMap = cloudMat.map; cloudMat.needsUpdate = true; cloudMesh.visible = true;
+    cloudMat.map = mk(clouds); cloudMat.alphaMap = cloudMat.map; cloudMat.needsUpdate = true; cloudMeshes.forEach(m => (m.visible = true));
     fadeIn = 0.001; fadeT0 = performance.now();
   };
   let fadeIn = 0, fadeT0 = 0;
@@ -205,40 +300,87 @@ export function createEarthIntro(host, { calm = () => false, light = () => false
   const cap = document.createElement('p'); cap.id = 'earth-caption'; cap.setAttribute('aria-live', 'off');
   host.appendChild(cap);
   let capIdx = -1, capT = 0;
+  // titre de l'ouverture
+  const title = document.createElement('p'); title.id = 'earth-title'; title.setAttribute('aria-hidden', 'true');
+  title.innerHTML = '<span>Une fracture change tout.</span><small>Entrez dans la mémoire de l’Humanité</small>';
+  host.appendChild(title);
 
-  let running = true, diving = null, last = performance.now(), t = 0;
+  const st = { crack: 0, glow: 0, shake: 0, split: 0 };
+  const clamp01 = x => Math.min(1, Math.max(0, x));
+  const ss = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  let bg = null;
+
+  let running = true, opening = null, last = performance.now(), t = 0;
   const lookTarget = new THREE.Vector3();
   function frame(now) {
     if (!running) return;
     requestAnimationFrame(frame);
     if (host.hidden) { last = now; return; }
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+    const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now; t += dt;
     const slow = calm() ? 0.2 : 1;
-    spin.rotation.y += dt * 0.06 * slow;
-    cloudMesh.rotation.y += dt * 0.012 * slow;
+    if (!opening) spin.rotation.y += dt * 0.06 * slow;
+    if (cloudMat.map) cloudMat.map.offset.x = (cloudMat.map.offset.x + dt * 0.002 * slow) % 1;
     stars.rotation.y -= dt * 0.004 * slow;
-    if (fadeIn > 0 && fadeIn < 1) { fadeIn = Math.min(1, 0.001 + (now - fadeT0) / 900); earthMat.uniforms.ready.value = fadeIn; }
-    pins.forEach(p => { const k = 0.07 + 0.03 * Math.sin(t * 2.4 + p.userData.phase) * slow; p.scale.setScalar(k); });
+    if (fadeIn > 0 && fadeIn < 1) { fadeIn = Math.min(1, Math.max(0.001, (performance.now() - fadeT0) / 900)); earthMat.uniforms.ready.value = fadeIn; }
 
-    // caméra : orbite douce, puis plongée vers l'Europe/Afrique au clic sur « Entrer »
     const baseX = wide ? -1.05 : 0, baseY = wide ? 0 : -0.55, dist = wide ? 5.2 : 6.4;
-    if (diving) {
-      diving.k = Math.min(1, (now - diving.t0) / 1000 / diving.dur);
-      const e = diving.k * diving.k * (3 - 2 * diving.k);
-      camera.position.set(baseX * (1 - e), baseY * (1 - e) + 0.1 * e, dist + (1.08 - dist) * e);
-      lookTarget.set(baseX * (1 - e), baseY * (1 - e), 0);
-      spin.rotation.y += dt * 0.6 * e;
-      host.style.setProperty('--dive', e.toFixed(3));
-      if (diving.k >= 1) { const d = diving; diving = null; d.resolve(); }
+    if (opening) {
+      // ouverture : recentrage → fissure → secousse → les deux moitiés s'écartent comme des portes
+      const s = typeof window.__earthScrub === "number" ? window.__earthScrub : (performance.now() - opening.t0) / 1000; // __earthScrub : figer une image (tests)
+      const a = ss(0, 0.8, s);
+      st.crack = ss(0.35, 1.55, s);
+      st.glow = clamp01(ss(0.35, 1.0, s) * 0.55 + ss(1.0, 1.9, s) * 0.45 - ss(2.3, 3.3, s));
+      st.shake = ss(0.85, 1.35, s) * (1 - ss(1.75, 2.15, s));
+      st.split = clamp01((s - 1.75) / 1.65);
+      const open = ss(2.0, 3.4, s);
+      spin.rotation.y = opening.spin0 + (opening.spinT - opening.spin0) * a;
+      globe.rotation.z = 0.41 + (0.06 - 0.41) * a;
+      const z = dist + (2.4 - dist) * ss(1.8, 3.8, s);
+      camera.position.set(baseX * (1 - a), baseY * (1 - a), z);
+      lookTarget.set(baseX * (1 - a), baseY * (1 - a), 0);
+      host.style.setProperty('--dive', ss(0, 0.45, s).toFixed(3));
+      title.style.opacity = (ss(0.7, 1.3, s) * (1 - ss(2.5, 3.1, s))).toFixed(3);
+      title.style.setProperty('--ty', ((1 - ss(0.7, 1.4, s)) * 14).toFixed(1) + 'px');
+      if (bg) bg.style.opacity = (1 - open).toFixed(3);
+      stars.material.opacity = 0.85 * (1 - open);
+      atmo.material.uniforms.fade.value = 1 - ss(1.75, 2.4, s);
+      rimMat.uniforms.uIntensity.value = 0.55 * (1 - ss(3.0, 3.8, s) * 0.8);
+      if (s >= 3.9) { const o = opening; opening = null; o.resolve(); }
     } else {
       camera.position.set(baseX + Math.sin(t * 0.15) * 0.05, baseY + Math.cos(t * 0.12) * 0.04, dist);
       lookTarget.set(baseX, baseY, 0);
     }
     camera.lookAt(lookTarget);
 
+    // fissure, secousse et séparation (même chorégraphie que EarthModel de l'équipe)
+    capMat.uniforms.uGlow.value = st.glow;
+    crack.visible = st.crack > 0.001 && st.split < 0.2;
+    crackMat.uniforms.uProgress.value = st.crack; crackMat.uniforms.uGlow.value = st.glow;
+    crackMat.uniforms.uSplitFade.value = 1 - ss(0, 0.14, st.split); crackMat.uniforms.uTime.value = t;
+    if (st.shake > 0.001) {
+      const amp = st.shake * 0.05;
+      planet.position.set((Math.sin(t * 53) + Math.cos(t * 89) * 0.5) * amp, (Math.cos(t * 61) + Math.sin(t * 97) * 0.5) * amp * 0.75, 0);
+    } else planet.position.set(0, 0, 0);
+    const visW = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+    const e = st.split * st.split * (3 - 2 * st.split);
+    const off = e * ((visW / 0.5) * 0.62 + 1.35);
+    const arc = Math.sin(Math.min(1, st.split * 1.15) * Math.PI) * 0.52, yaw = e * 0.68, roll = e * 0.11;
+    halves.left.position.set(-off, 0, arc); halves.left.rotation.set(0, -yaw, roll);
+    halves.right.position.set(off, 0, arc); halves.right.rotation.set(0, yaw, -roll);
+    cloudMat.opacity = 0.6 * (1 - st.split * 0.18);
+    const sparkOn = ss(0.55, 1, st.crack) * (1 - ss(0.42, 0.92, st.split));
+    sparks.visible = sparkOn > 0.005; pMat.opacity = sparkOn * 0.8;
+    if (sparks.visible) {
+      const drift = Math.max(0, st.crack - 0.55) * 0.2 + st.split * 1.85;
+      for (let i = 0; i < PN * 3; i++) pPos[i] = pBase[i] + pVel[i] * drift;
+      pGeo.attributes.position.needsUpdate = true;
+    }
+    const pinA = clamp01(1 - st.crack * 2.5);
+    pins.forEach(p => { p.visible = pinA > 0.01; p.material.opacity = pinA; const k = 0.07 + 0.03 * Math.sin(t * 2.4 + p.userData.phase) * slow; p.scale.setScalar(k); });
+
     // lieu mis en avant : celui qui est le plus face à la caméra, toutes les 3,5 s
     capT -= dt;
-    if (capT <= 0 && fadeIn >= 1) {
+    if (capT <= 0 && fadeIn >= 1 && !opening) {
       capT = 3.5;
       const camDir = camera.position.clone().normalize(); let best = -1, bi = 0;
       pins.forEach((p, i) => { if (i === capIdx) return; const v = p.getWorldPosition(new THREE.Vector3()).normalize().dot(camDir) + Math.random() * 0.15; if (v > best) { best = v; bi = i; } });
@@ -250,13 +392,24 @@ export function createEarthIntro(host, { calm = () => false, light = () => false
   }
   requestAnimationFrame(frame);
 
+  const reset = () => {
+    opening = null; Object.assign(st, { crack: 0, glow: 0, shake: 0, split: 0 });
+    host.classList.remove('diving', 'opening'); host.style.removeProperty('--dive'); host.style.background = '';
+    if (bg) { bg.remove(); bg = null; }
+    title.style.opacity = 0; stars.material.opacity = 0.85; atmo.material.uniforms.fade.value = 1; rimMat.uniforms.uIntensity.value = 0.55;
+  };
   return {
+    // « Entrer » : la Terre se fissure, tremble puis s'ouvre en deux et révèle le musée derrière
     dive() {
-      if (calm() || diving) return Promise.resolve();
-      host.classList.add('diving');
-      return new Promise(resolve => { diving = { k: 0, t0: performance.now(), dur: 1.3, resolve }; });
+      if (calm() || opening || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+      host.classList.add('diving', 'opening');
+      bg = document.createElement('div'); bg.id = 'intro-bg';
+      bg.style.backgroundImage = getComputedStyle(host).backgroundImage;
+      host.prepend(bg); host.style.background = 'transparent';
+      const s0 = spin.rotation.y, TAU = Math.PI * 2;
+      return new Promise(resolve => { opening = { t0: performance.now(), spin0: s0, spinT: Math.round(s0 / TAU) * TAU, resolve }; });
     },
-    reset() { host.classList.remove('diving'); host.style.removeProperty('--dive'); },
-    stop() { running = false; removeEventListener('resize', fit); renderer.dispose(); renderer.domElement.remove(); cap.remove(); },
+    reset,
+    stop() { running = false; removeEventListener('resize', fit); geos.forEach(g => g.dispose()); renderer.dispose(); renderer.domElement.remove(); cap.remove(); title.remove(); if (bg) bg.remove(); },
   };
 }

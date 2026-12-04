@@ -185,10 +185,10 @@ export function buildWorld(scene) {
 
   // ---------- Affiches d'époque + bancs face à elles
   const POSTERS = [
-    [-1, -42, "L'ère du smartphone", '2007–2015', ['Smartphone, apprentissage profond,', 'CRISPR, Accord de Paris'], '#4f8cff'],
-    [1, -42, 'Le temps des vaccins', '2016–2025', ['ARNm, Ingenuity sur Mars,', 'IA conversationnelle, fusion'], '#ff5c8a'],
-    [-1, -82, 'La grande transition', '2026–2035', ['Haute mer protégée, traducteur', 'universel, cœur imprimé en 3D'], '#7ddc5a'],
-    [1, -82, 'Souvenirs du futur', '2036–2046', ['Océans sans plastique, base lunaire,', 'réseau mondial, ce musée'], '#c98bff'],
+    [-1, -42, 'Les pionniers', '2007–2014', ['Cellules iPS, AlexNet, CRISPR,', 'Curiosity, Rosetta et Philae'], '#4f8cff'],
+    [1, -42, "L'ère des accords", '2015–2019', ['Accord de Paris, Falcon 9,', 'AlphaGo, Kigali, Transformer'], '#7ddc5a'],
+    [-1, -82, 'Le temps des vaccins', '2020–2023', ['ARNm, AlphaFold, James Webb,', 'ChatGPT, Casgevy, haute mer'], '#ff5c8a'],
+    [1, -82, 'Aux portes de 2026', '2024–2026', ['Lénacapavir, renouvelables,', 'Artemis II · puis le portail…'], '#ffb347'],
   ];
   const frameMat = new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: 0.4, metalness: 0.3 });
   const benchWood = new THREE.MeshStandardMaterial({ map: woodTex, color: 0x9a7356, roughness: 0.5 });

@@ -6,6 +6,7 @@ import { createUI } from './ui.js';
 import { createTV, drawHallScreen } from './tv.js';
 import { createPeople } from './people.js';
 import { timeWarp } from './timewarp.js';
+import { playQuake } from './quake.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -280,7 +281,10 @@ function update(dt, t) {
     player.z = warp.z0 - 4.5 * e; player.yaw = 0; player.pitch = 0;
     if (k >= 1) {
       warp = null; tunnel = true;
-      timeWarp({ from: 2026, to: 2046, duration: 4200, light: settings.theme === 'light' }).then(() => {
+      const light = settings.theme === 'light';
+      timeWarp({ from: 2026, to: 2028, duration: 1800, light })
+        .then(() => playQuake({ calm: settings.calm }))
+        .then(() => timeWarp({ from: 2031, to: 2046, duration: 3400, light })).then(() => {
         tunnel = false; camera.fov = 70; camera.updateProjectionMatrix(); tv.open();
       });
     }

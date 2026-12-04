@@ -737,3 +737,33 @@ body.light #intro::before, body.light #intro::after { opacity: .6; filter: none;
 }
 @media not ((min-aspect-ratio: 23/20) and (min-width: 900px)) { #earth-caption { display: none; } }
 body.light #intro .intro-top .brand { color: #fff; }
+
+/* ouverture de la Terre (fissure → deux moitiés) */
+#intro-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+#intro.opening::before, #intro.opening::after { opacity: 0 !important; transition: opacity .8s; }
+#earth-title { position: absolute; z-index: 2; left: 50%; top: 13vh; margin: 0; transform: translate(-50%, var(--ty, 14px)); opacity: 0; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: .45rem; text-align: center; color: #fff; text-shadow: 0 2px 24px rgba(0,0,0,.65); white-space: nowrap; }
+#earth-title span { font-size: clamp(1.5rem, 4.2vw, 3rem); font-weight: 700; letter-spacing: -.02em; }
+#earth-title small { font-size: clamp(.72rem, 1.4vw, .95rem); letter-spacing: .32em; text-transform: uppercase; color: #ffd2a6; }
+
+/* Le Grand Séisme (2027 → 2028), entre le tunnel temporel et le journal de 2046 */
+#quake { position: fixed; inset: 0; z-index: 61; background: #02040a; color: #fff; animation: q-in .5s ease both; transition: opacity .45s ease; }
+#quake.out { opacity: 0; pointer-events: none; }
+#quake canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#quake .q-top { position: absolute; top: 4.5vh; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+#quake .q-alert { background: #d6332a; color: #fff; font-weight: 700; font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; padding: .45em 1em; border-radius: 999px; box-shadow: 0 0 24px rgba(255,70,50,.55); animation: q-blink 1.2s ease-in-out infinite; }
+#quake .q-sub { font-size: .75rem; letter-spacing: .3em; text-transform: uppercase; opacity: .7; }
+#quake .q-year { position: absolute; top: 13vh; left: 50%; transform: translateX(-50%); font: 700 clamp(3rem, 11vw, 7.5rem)/1 "Space Grotesk", system-ui, sans-serif; text-shadow: 0 0 40px rgba(255,110,60,.6); }
+#quake .q-cap { position: absolute; left: 50%; bottom: 15vh; transform: translateX(-50%); margin: 0; width: min(92vw, 760px); text-align: center; font-size: clamp(1rem, 2.4vw, 1.45rem); font-weight: 600; text-shadow: 0 2px 18px rgba(0,0,0,.8); }
+#quake .q-cap.in { animation: q-cap .7s ease both; }
+#quake .q-bar { position: absolute; left: 50%; bottom: 8vh; transform: translateX(-50%); width: min(60vw, 560px); height: 4px; background: rgba(255,255,255,.15); border-radius: 2px; }
+#quake .q-bar i { position: absolute; inset: 0 auto 0 0; background: #ff7a45; border-radius: 2px; }
+#quake .q-bar span { position: absolute; top: 10px; font-size: .75rem; opacity: .65; }
+#quake .q-bar span:last-child { right: 0; }
+#quake .q-skip { position: absolute; right: 24px; bottom: 24px; background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: .55em 1.2em; font: inherit; cursor: pointer; }
+#quake .q-skip:hover, #quake .q-skip:focus-visible { background: rgba(255,255,255,.22); outline: 2px solid #ffb38a; outline-offset: 2px; }
+@keyframes q-in { from { opacity: 0; } }
+@keyframes q-cap { from { opacity: 0; transform: translate(-50%, 12px); } }
+@keyframes q-blink { 50% { box-shadow: 0 0 6px rgba(255,70,50,.3); } }
+@media (prefers-reduced-motion: reduce) { #quake .q-alert { animation: none; } }
+@media (max-width: 600px) { #quake .q-bar { bottom: 14vh; } #quake .q-cap { bottom: 20vh; } #quake .q-skip { right: 50%; transform: translateX(50%); bottom: 4vh; } }

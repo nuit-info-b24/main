@@ -2,7 +2,7 @@
 // drawFootage(ctx, w, h, t, id, k) — t : secondes écoulées, k : avancement du reportage (0 → 1).
 
 export const PLACES = {
-  climat: 'Observatoire de Mauna Loa, Hawaï', oceans: 'Pacifique Nord', espace: 'Pôle Sud de la Lune', sante: 'Kisumu, Kenya',
+  seisme: 'Ceinture de feu du Pacifique', chlorophyll: 'Plaines céréalières, Europe', neurovox: 'Centre de neuro-réadaptation, Tunis', aether: 'Orbite basse → pôle sud lunaire', atlantique: 'Fond de l’Atlantique Nord', climat: 'Observatoire de Mauna Loa, Hawaï', oceans: 'Pacifique Nord', espace: 'Pôle Sud de la Lune', sante: 'Kisumu, Kenya',
   energie: 'Réseau électrique mondial', langues: 'Maison des langues, Dakar', forets: 'Sahel, Niger', nuit: 'Partout en France',
 };
 
@@ -298,6 +298,159 @@ function forets(x, w, h, t, k) {
 }
 
 // ---------- 8. Nuit de l'Info : campus la nuit, écrans allumés, horloge 16:39 → 08:01
+function seisme(x, w, h, t, k) {
+  sky(x, w, h, '#050814', '#14203a');
+  stars(x, w, h, 120, 7, t, 0.8);
+  // la Terre, ses failles qui palpitent et les ondes de choc
+  const cx = w * 0.66, cy = h * 0.56, R = h * 0.3;
+  const g = x.createRadialGradient(cx - R * 0.35, cy - R * 0.35, R * 0.1, cx, cy, R);
+  g.addColorStop(0, '#2f7fb8'); g.addColorStop(0.7, '#123e66'); g.addColorStop(1, '#061a2e');
+  x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill();
+  x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.clip();
+  const r = rng(28);
+  x.fillStyle = '#3d5a3a';
+  for (let i = 0; i < 7; i++) { x.beginPath(); x.ellipse(cx + (r() - 0.5) * R * 1.4, cy + (r() - 0.5) * R * 1.3, R * (0.15 + r() * 0.25), R * (0.1 + r() * 0.18), r() * 3, 0, 7); x.fill(); }
+  const ex = cx + R * 0.15, ey = cy - R * 0.1, pulse = 0.6 + 0.4 * Math.sin(t * 6);
+  x.strokeStyle = `rgba(255,140,60,${0.55 + 0.45 * pulse})`; x.lineWidth = 2.5; x.shadowColor = '#ff7a2a'; x.shadowBlur = 14;
+  for (let a = 0; a < 6; a++) {
+    x.beginPath(); x.moveTo(ex, ey); let px = ex, py = ey; const ang = a * 1.05 + 0.3;
+    for (let s = 0; s < 9; s++) { px += Math.cos(ang + (r() - 0.5) * 1.2) * R * 0.09; py += Math.sin(ang + (r() - 0.5) * 1.2) * R * 0.09; x.lineTo(px, py); }
+    x.stroke();
+  }
+  x.shadowBlur = 0;
+  for (let i = 0; i < 3; i++) { const q = (t * 0.45 + i / 3) % 1; x.strokeStyle = `rgba(180,225,255,${(1 - q) * 0.8})`; x.lineWidth = 2; x.beginPath(); x.arc(ex, ey, q * R * 1.3, 0, 7); x.stroke(); }
+  x.restore();
+  // sismogramme qui se dessine
+  const gx = w * 0.05, gy = h * 0.44, gw = w * 0.38, gh = h * 0.22;
+  x.fillStyle = 'rgba(8,12,30,.6)'; x.fillRect(gx - 14, gy - 34, gw + 28, gh + 56);
+  label(x, 'Sismogramme · 2028', gx, gy - 12, '#ffd2a6', 15);
+  x.strokeStyle = '#ff7a45'; x.lineWidth = 2; x.beginPath();
+  const until = ease(k * 1.3);
+  for (let u = 0; u <= until; u += 0.004) {
+    const burst = Math.exp(-(((u - 0.45) * 7) ** 2)), amp = 0.04 + burst * 0.95;
+    const v = Math.sin(u * 420 + Math.sin(u * 97) * 3) * amp * (0.6 + 0.4 * Math.sin(u * 53));
+    const px = gx + u * gw, py = gy + gh / 2 - v * gh / 2;
+    if (u === 0) x.moveTo(px, py); else x.lineTo(px, py);
+  }
+  x.stroke();
+  label(x, 'Magnitude record · 30 pays touchés', gx, gy + gh + 12, '#cfe3ff', 14);
+}
+
+// ---------- Chronologie III (PDF « Musée virtuel », récit d'anticipation)
+// 03-A · Chlorophyll-AI (2034) : micro-drones et capteurs sauvent les cultures
+function chlorophyll(x, w, h, t, k) {
+  sky(x, w, h, mix([120, 105, 90], [150, 190, 230], k), mix([170, 150, 120], [220, 230, 200], k));
+  sun(x, w * 0.82, h * 0.2, 28, 'rgba(255,240,200,.9)');
+  hills(x, w, h, h * 0.62, 12, 0.008, 2, '#6f7b46');
+  // rangées de cultures : malades (brunes) qui reverdissent à mesure que les drones passent
+  const r = rng(34);
+  for (let row = 0; row < 5; row++) {
+    const y = h * (0.66 + row * 0.055), s = 0.6 + row * 0.12;
+    for (let i = 0; i < 26; i++) {
+      const px = (i + (row % 2) * 0.5) / 25 * w, healed = clamp(k * 1.6 - (i / 26) * 0.8 + r() * 0.2);
+      x.fillStyle = mix([140, 100, 50], [60, 160, 70], healed);
+      x.beginPath(); x.ellipse(px, y, 9 * s, 14 * s, 0, 0, 7); x.fill();
+    }
+  }
+  // micro-drones et faisceaux hyperspectraux
+  for (let d = 0; d < 4; d++) {
+    const dx = ((t * 0.08 + d * 0.27) % 1.2 - 0.1) * w, dy = h * (0.36 + 0.05 * Math.sin(t * 2 + d));
+    x.fillStyle = 'rgba(120,255,170,.18)'; x.beginPath(); x.moveTo(dx, dy); x.lineTo(dx - 40, h * 0.92); x.lineTo(dx + 40, h * 0.92); x.fill();
+    x.fillStyle = '#e9eef2'; x.fillRect(dx - 12, dy - 3, 24, 6);
+    x.fillStyle = '#7dffb0'; x.beginPath(); x.arc(dx, dy + 4, 3, 0, 7); x.fill();
+    x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 2;
+    for (const o of [-14, 14]) { x.beginPath(); x.ellipse(dx + o, dy - 5, 8, 2, Math.sin(t * 30 + d), 0, 7); x.stroke(); }
+  }
+  label(x, 'Bio-Sentinel · infection détectée 5 jours avant les symptômes', w * LX, h * 0.5, '#9dffc2', 15);
+}
+
+// 03-C · Neuro-Vox (2036) : la pensée devient parole
+function neurovox(x, w, h, t, k) {
+  sky(x, w, h, '#0b1026', '#1b1440');
+  stars(x, w, h, 60, 36, t, 0.5);
+  const cx = w * 0.66, cy = h * 0.58, R = h * 0.2;
+  // silhouette de profil
+  x.fillStyle = '#26214a'; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill();
+  x.beginPath(); x.moveTo(cx - R * 0.5, cy + R * 0.8); x.lineTo(cx + R * 0.35, cy + R * 0.9); x.lineTo(cx + R * 0.25, cy + R * 1.9); x.lineTo(cx - R * 0.7, cy + R * 1.9); x.fill();
+  x.beginPath(); x.moveTo(cx + R * 0.9, cy - R * 0.1); x.lineTo(cx + R * 1.15, cy + R * 0.25); x.lineTo(cx + R * 0.92, cy + R * 0.3); x.fill();
+  // bandeau neuronal et ondes du cortex de la parole
+  x.strokeStyle = '#c98bff'; x.lineWidth = 5; x.beginPath(); x.arc(cx, cy, R * 1.02, Math.PI * 1.05, Math.PI * 1.85); x.stroke();
+  const sx = cx + R * 0.15, sy = cy - R * 0.1;
+  for (let i = 0; i < 4; i++) { const q = (t * 0.6 + i / 4) % 1; x.strokeStyle = `rgba(201,139,255,${(1 - q) * 0.8})`; x.lineWidth = 2; x.beginPath(); x.arc(sx, sy, R * 0.15 + q * R * 0.5, 0, 7); x.stroke(); }
+  // signal → parole de synthèse
+  x.strokeStyle = '#7fd4ff'; x.lineWidth = 2; x.beginPath();
+  for (let u = 0; u <= 1; u += 0.01) { const px = cx + R * 1.25 + u * w * 0.12, py = cy - R * 0.4 + Math.sin(u * 40 + t * 8) * 10 * Math.sin(u * Math.PI); if (u === 0) x.moveTo(px, py); else x.lineTo(px, py); }
+  x.stroke();
+  const msg = '« Je suis là. Je vous entends. »', n = Math.floor(clamp(k * 1.4) * msg.length);
+  label(x, msg.slice(0, n) || ' ', w * LX, h * 0.5, '#f3e8ff', 20);
+  label(x, 'Cortex de la parole → voix de synthèse', w * LX, h * 0.58, '#c9b6ff', 14);
+}
+
+// 03-B · Le convoi Aether (2039) : navettes de l'exode entre l'orbite et la Lune
+function aether(x, w, h, t, k) {
+  sky(x, w, h, '#02030c', '#0a0f2a');
+  stars(x, w, h, 140, 39, t, 0.9);
+  // Terre fracturée en bas à gauche, Lune en haut à droite
+  const ex = w * 0.12, ey = h * 1.02, eR = h * 0.38;
+  const g = x.createRadialGradient(ex, ey - eR * 0.3, eR * 0.2, ex, ey, eR);
+  g.addColorStop(0, '#3d7fb8'); g.addColorStop(1, '#0c2440'); x.fillStyle = g; x.beginPath(); x.arc(ex, ey, eR, 0, 7); x.fill();
+  x.strokeStyle = 'rgba(255,140,60,.8)'; x.lineWidth = 2; x.beginPath(); x.moveTo(ex - eR * 0.2, ey - eR * 0.95); x.lineTo(ex + eR * 0.05, ey - eR * 0.6); x.lineTo(ex - eR * 0.1, ey - eR * 0.3); x.stroke();
+  const mx = w * 0.84, my = h * 0.36, mR = h * 0.12;
+  x.fillStyle = '#cfd3da'; x.beginPath(); x.arc(mx, my, mR, 0, 7); x.fill();
+  x.fillStyle = '#aeb3bd'; [[-.3, -.2, .22], [.25, .2, .16], [.1, -.35, .1]].forEach(([a, b, c]) => { x.beginPath(); x.arc(mx + a * mR, my + b * mR, c * mR, 0, 7); x.fill(); });
+  // dômes d'habitat lunaire
+  x.fillStyle = 'rgba(160,220,255,.85)'; x.beginPath(); x.arc(mx - mR * 0.2, my + mR * 0.72, mR * 0.18, Math.PI, 0); x.fill();
+  // trajectoire et navettes à propulsion nucléaire thermique
+  const P = u => [lerp(ex + eR * 0.6, mx - mR, u), lerp(ey - eR * 0.9, my + mR * 0.3, u) - Math.sin(u * Math.PI) * h * 0.22];
+  x.setLineDash([6, 8]); x.strokeStyle = 'rgba(255,200,120,.45)'; x.lineWidth = 2; x.beginPath();
+  for (let u = 0; u <= 1; u += 0.02) { const [px, py] = P(u); if (u === 0) x.moveTo(px, py); else x.lineTo(px, py); }
+  x.stroke(); x.setLineDash([]);
+  for (let s = 0; s < 3; s++) {
+    const u = (t * 0.05 + s / 3) % 1, [px, py] = P(u), [qx, qy] = P(Math.min(1, u + 0.01)), a = Math.atan2(qy - py, qx - px);
+    x.save(); x.translate(px, py); x.rotate(a);
+    sun(x, -16, 0, 4, 'rgba(120,200,255,.9)', 3);
+    x.fillStyle = '#eef1f6'; x.beginPath(); x.moveTo(14, 0); x.lineTo(-10, -6); x.lineTo(-10, 6); x.fill();
+    x.restore();
+  }
+  label(x, 'Liaisons régulières orbite basse ↔ Lune', w * LX, h * 0.5, '#ffd59a', 15);
+}
+
+// 03-D · La cité Atlantique (2044) : métropole abyssale sous biodômes
+function atlantique(x, w, h, t, k) {
+  sky(x, w, h, '#0a3d5c', '#021324');
+  // rayons de lumière qui descendent de la surface
+  for (let i = 0; i < 6; i++) {
+    const bx = w * (0.1 + i * 0.17) + Math.sin(t * 0.3 + i) * 20;
+    x.fillStyle = 'rgba(160,220,255,.05)'; x.beginPath(); x.moveTo(bx - 20, 0); x.lineTo(bx + 20, 0); x.lineTo(bx + 90, h); x.lineTo(bx - 30, h); x.fill();
+  }
+  // fond marin
+  x.fillStyle = '#0b2232'; x.beginPath(); x.moveTo(0, h);
+  for (let px = 0; px <= w; px += 10) x.lineTo(px, h * 0.86 + Math.sin(px * 0.01) * 8); x.lineTo(w, h); x.fill();
+  // biodômes illuminés
+  const domes = [[0.5, 0.86, 0.2], [0.72, 0.87, 0.12], [0.86, 0.88, 0.08], [0.33, 0.88, 0.1]];
+  domes.forEach(([u, v, s], i) => {
+    const cx = w * u, cy = h * v, R = h * s * (0.6 + 0.4 * ease(k * 1.5));
+    const g = x.createRadialGradient(cx, cy - R * 0.4, R * 0.1, cx, cy, R);
+    g.addColorStop(0, 'rgba(160,255,240,.55)'); g.addColorStop(1, 'rgba(40,140,170,.25)');
+    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R, Math.PI, 0); x.fill();
+    x.strokeStyle = 'rgba(180,255,245,.7)'; x.lineWidth = 1.5; x.stroke();
+    for (let j = 0; j < 5; j++) { const bx = cx + (j - 2) * R * 0.3, bh = R * (0.3 + ((j * 37 + i * 11) % 5) * 0.1); x.fillStyle = `rgba(255,230,160,${0.5 + 0.3 * Math.sin(t * 2 + j)})`; x.fillRect(bx - 3, cy - bh, 6, bh); }
+  });
+  // turbines marémotrices
+  for (const u of [0.12, 0.2]) {
+    const tx = w * u, ty = h * 0.74;
+    x.strokeStyle = '#8fb3c4'; x.lineWidth = 3; x.beginPath(); x.moveTo(tx, ty); x.lineTo(tx, h * 0.88); x.stroke();
+    x.save(); x.translate(tx, ty); x.rotate(t * 1.5);
+    for (let b = 0; b < 3; b++) { x.rotate(Math.PI * 2 / 3); x.fillStyle = '#cfe3ec'; x.beginPath(); x.ellipse(0, -16, 3, 16, 0, 0, 7); x.fill(); }
+    x.restore();
+  }
+  // bulles et poissons
+  const r = rng(44);
+  for (let i = 0; i < 40; i++) { const bx = r() * w, by = ((r() * h - t * 30 * (0.5 + r())) % h + h) % h; x.fillStyle = 'rgba(200,240,255,.35)'; x.beginPath(); x.arc(bx, by, 1 + r() * 2.5, 0, 7); x.fill(); }
+  for (let i = 0; i < 5; i++) { const fx = ((t * 25 * (1 + i * 0.2) + i * 200) % (w + 60)) - 30, fy = h * (0.25 + i * 0.07); x.fillStyle = '#ffb347'; x.beginPath(); x.ellipse(fx, fy, 10, 4, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(fx - 9, fy); x.lineTo(fx - 16, fy - 5); x.lineTo(fx - 16, fy + 5); x.fill(); }
+  label(x, '500 000 habitants · géothermie et marées', w * LX, h * 0.5, '#a8fff0', 15);
+}
+
 function nuit(x, w, h, t, k) {
   sky(x, w, h, mix([10, 14, 40], [60, 90, 160], k * k), mix([30, 25, 70], [250, 170, 120], k * k));
   stars(x, w, h * 0.5, 140, 12, t, 1 - k);
@@ -328,7 +481,7 @@ function nuit(x, w, h, t, k) {
   label(x, '#NuitInfo2046 · 40e édition', w * LX, h * LY, '#ffd34d', 22);
 }
 
-export const SCENES = { climat, oceans, espace, sante, energie, langues, forets, nuit };
+export const SCENES = { seisme, chlorophyll, neurovox, aether, atlantique, climat, oceans, espace, sante, energie, langues, forets, nuit };
 
 export const EXTRA = {}; // scènes ajoutées par exhibitscenes.js
 export function drawFootage(x, w, h, t, id, k) {
