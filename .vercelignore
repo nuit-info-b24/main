@@ -1,0 +1,10 @@
+# Vercel ne sert que le site statique (index.html + src/). Le serveur Node (API, MCP) se déploie sur Render (render.yaml).
+server/
+docs/
+data/
+Dockerfile
+docker-compose.yml
+render.yaml
+.env
+.env.example
+.dockerignore
