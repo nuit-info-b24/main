@@ -764,3 +764,5 @@ body.light #intro .intro-top .brand { color: #fff; }
 /* bouton « Jouer au jeu » de l'accueil */
 #btn-game.game { background: linear-gradient(135deg, #8f6bff, #c98bff); color: #fff; border-color: transparent; box-shadow: 0 6px 24px rgba(143,107,255,.35); }
 #btn-game.game:hover, #btn-game.game:focus-visible { filter: brightness(1.08); }
+
+
