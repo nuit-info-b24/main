@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>خادم MCP لمتحف 2046 — البنية وطريقة العمل</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  :root { --ink:#1b1f3b; --muted:#5b6185; --gold:#b8860b; --violet:#6b3fa0; --line:#d9dcef; --soft:#f5f6fc; }
+  * { box-sizing: border-box; }
+  body { font-family: "Noto Sans Arabic", "Noto Naskh Arabic", "Noto Sans", sans-serif; color: var(--ink);
+    font-size: 10.6pt; line-height: 1.75; margin: 0; }
+  h1 { font-size: 21pt; margin: 0 0 2mm; line-height: 1.3; }
+  h2 { font-size: 14pt; color: var(--violet); border-bottom: 2px solid var(--line); padding-bottom: 1.5mm; margin: 7mm 0 3mm; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 4mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 3mm; padding-inline-start: 6mm; }
+  li { margin-bottom: 1mm; }
+  code, .ltr { direction: ltr; unicode-bidi: isolate; font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace; font-size: 9pt; }
+  code { background: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: 0 1.2mm; }
+  pre { direction: ltr; text-align: left; background: #11142b; color: #e9ebff; border-radius: 6px; padding: 3mm 4mm;
+    font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace; font-size: 8.6pt; line-height: 1.55; white-space: pre-wrap; margin: 0 0 3mm; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 3mm; font-size: 9.6pt; break-inside: auto; }
+  th, td { border: 1px solid var(--line); padding: 1.6mm 2.2mm; vertical-align: top; text-align: right; }
+  th { background: var(--soft); }
+  tr { break-inside: avoid; }
+  .cover { border-bottom: 3px solid var(--gold); padding-bottom: 4mm; margin-bottom: 4mm; }
+  .kicker { color: var(--gold); font-weight: 700; font-size: 10pt; margin-bottom: 1mm; }
+  .meta { color: var(--muted); font-size: 9.5pt; }
+  .box { background: var(--soft); border: 1px solid var(--line); border-right: 4px solid var(--violet); border-radius: 5px; padding: 3mm 4mm; margin: 0 0 3.5mm; break-inside: avoid; }
+  .box.gold { border-right-color: var(--gold); }
+  .tag { display: inline-block; font-size: 8.5pt; border-radius: 3px; padding: 0 1.6mm; color: #fff; }
+  .t-pub { background: #2e7d5b; } .t-vis { background: #b8860b; } .t-adm { background: #a33a3a; }
+  .diagram { width: 100%; margin: 1mm 0 3mm; break-inside: avoid; }
+  .check li { list-style: none; position: relative; }
+  .check li::before { content: "☐"; position: absolute; right: -5.5mm; color: var(--violet); }
+  .pb { break-before: page; }
+  .small { font-size: 9pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">ليلة الإعلامية 2026 · تحدي «IA qu'à demander 🙋» · Cyberg / Campus Saint Denis</div>
+  <h1>خادم MCP لمتحف إنجازات البشرية 2006 → 2046</h1>
+  <div class="meta">وثيقة تقنية: الفكرة، البنية، طريقة عمل الـ MCP، كيفية الاتصال، وما نحتاجه من فريق الموقع الرئيسي</div>
+</div>
+
+<h2>1. الفكرة</h2>
+<p>موقعنا للموضوع الوطني هو <b>متحف ثلاثي الأبعاد</b> لإنجازات البشرية بين 2006 و2046: 6 قاعات و18 عملاً، وذكريات «من المستقبل» تتلاشى ويجب استعادتها عبر اختبار صغير.</p>
+<p>التحدي يطلب: <i>«ماذا لو استطاع الذكاء الاصطناعي استخدام موقعك كأنه زائر حقيقي؟»</i>. لذلك أضفنا إلى الموقع <b>خادم MCP</b> (Model Context Protocol)، وهو معيار مفتوح يسمح لأي مساعد ذكاء اصطناعي (Claude، ChatGPT، Cursor، Copilot…) أن يستعمل وظائف الموقع: يبحث في المتحف، يقرأ البطاقات، يحضّر جولة، يعرض اختراعاً جديداً… و<b>يقود زيارة حيّة</b>.</p>
+<div class="box gold">
+  <b>لحظة «الواو»:</b> الزائر يضغط زر <b>«🤖 Guide IA»</b> في الموقع فيظهر له رمز من 4 أحرف. يعطي الرمز للذكاء الاصطناعي ويقول: «خذني في جولة عن إنجازات الصحة». فتطير الكاميرا ثلاثية الأبعاد في متصفحه إلى العمل الفني، تُفتح البطاقة، ويُقرأ تعليق الذكاء الاصطناعي بصوت عالٍ. وعندما يجيب الزائر عن سؤال الاختبار، يستعيد الذكاء الاصطناعي الذكرى <b>أمام عينيه</b>.
+</div>
+<p>المهم: خادم الـ MCP <b>ليس عرضاً منفصلاً</b>. هو يقرأ نفس بيانات الموقع (<code>src/data.js</code>) ويكتب في نفس «المعرض المؤقت» الذي يملؤه الزوار من خلال نموذج الموقع.</p>
+
+<h2>2. البنية العامة</h2>
+<svg class="diagram" viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans Arabic, Noto Sans, sans-serif" direction="ltr">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6185"/></marker>
+  </defs>
+  <!-- AI client -->
+  <rect x="10" y="20" width="190" height="86" rx="10" fill="#efe7fa" stroke="#6b3fa0"/>
+  <text x="105" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#1b1f3b">مساعد ذكاء اصطناعي</text>
+  <text x="105" y="72" text-anchor="middle" font-size="11" fill="#5b6185">Claude Code · Claude Desktop</text>
+  <text x="105" y="90" text-anchor="middle" font-size="11" fill="#5b6185">Cursor · MCP Inspector</text>
+  <!-- visitor browser -->
+  <rect x="10" y="215" width="190" height="96" rx="10" fill="#fff6dc" stroke="#b8860b"/>
+  <text x="105" y="245" text-anchor="middle" font-size="14" font-weight="700" fill="#1b1f3b">متصفح الزائر</text>
+  <text x="105" y="266" text-anchor="middle" font-size="11" fill="#5b6185">المتحف ثلاثي الأبعاد (Three.js)</text>
+  <text x="105" y="285" text-anchor="middle" font-size="11" fill="#5b6185">src/ui.js · زر Guide IA</text>
+  <!-- server -->
+  <rect x="290" y="10" width="290" height="310" rx="12" fill="#f5f6fc" stroke="#1b1f3b" stroke-width="1.5"/>
+  <text x="435" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="#1b1f3b">خادم Node.js (Express) · Docker</text>
+  <rect x="305" y="48" width="260" height="44" rx="7" fill="#fff" stroke="#6b3fa0"/>
+  <text x="435" y="68" text-anchor="middle" font-size="12" font-weight="700">mcp.js</text>
+  <text x="435" y="84" text-anchor="middle" font-size="10" fill="#5b6185">POST /mcp · 9 أدوات · Streamable HTTP</text>
+  <rect x="305" y="100" width="260" height="40" rx="7" fill="#fff" stroke="#a33a3a"/>
+  <text x="435" y="118" text-anchor="middle" font-size="12" font-weight="700">security.js</text>
+  <text x="435" y="133" text-anchor="middle" font-size="10" fill="#5b6185">رموز Bearer · تحقق · تأكيد · حماية الحقن</text>
+  <rect x="305" y="148" width="125" height="44" rx="7" fill="#fff" stroke="#b8860b"/>
+  <text x="367" y="167" text-anchor="middle" font-size="12" font-weight="700">live.js</text>
+  <text x="367" y="182" text-anchor="middle" font-size="9.5" fill="#5b6185">رموز الزيارة + SSE</text>
+  <rect x="440" y="148" width="125" height="44" rx="7" fill="#fff" stroke="#2e7d5b"/>
+  <text x="502" y="167" text-anchor="middle" font-size="12" font-weight="700">store.js</text>
+  <text x="502" y="182" text-anchor="middle" font-size="9.5" fill="#5b6185">المعرض المؤقت</text>
+  <rect x="305" y="200" width="260" height="44" rx="7" fill="#fff" stroke="#5b6185"/>
+  <text x="435" y="219" text-anchor="middle" font-size="12" font-weight="700">index.js</text>
+  <text x="435" y="235" text-anchor="middle" font-size="10" fill="#5b6185">/ · /src · /api/expo · /api/live · /mcp</text>
+  <text x="435" y="272" text-anchor="middle" font-size="10.5" fill="#1b1f3b">يقرأ: src/data.js (نفس بيانات الموقع)</text>
+  <text x="435" y="292" text-anchor="middle" font-size="10.5" fill="#1b1f3b">يكتب: data/expo.json</text>
+  <!-- data -->
+  <rect x="620" y="60" width="130" height="70" rx="10" fill="#fff" stroke="#5b6185" stroke-dasharray="4 3"/>
+  <text x="685" y="90" text-anchor="middle" font-size="12" font-weight="700">src/data.js</text>
+  <text x="685" y="110" text-anchor="middle" font-size="10" fill="#5b6185">6 قاعات · 18 عملاً</text>
+  <rect x="620" y="190" width="130" height="70" rx="10" fill="#fff" stroke="#2e7d5b" stroke-dasharray="4 3"/>
+  <text x="685" y="220" text-anchor="middle" font-size="12" font-weight="700">data/expo.json</text>
+  <text x="685" y="240" text-anchor="middle" font-size="10" fill="#5b6185">مساهمات الزوار</text>
+  <!-- arrows -->
+  <line x1="200" y1="55" x2="303" y2="68" stroke="#6b3fa0" stroke-width="2" marker-end="url(#a)"/>
+  <text x="250" y="48" text-anchor="middle" font-size="9.5" fill="#6b3fa0">POST /mcp + Bearer</text>
+  <line x1="303" y1="82" x2="200" y2="90" stroke="#6b3fa0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a)"/>
+  <text x="250" y="102" text-anchor="middle" font-size="9.5" fill="#6b3fa0">نتيجة الأداة</text>
+  <line x1="303" y1="172" x2="200" y2="245" stroke="#b8860b" stroke-width="2" marker-end="url(#a)"/>
+  <text x="232" y="195" text-anchor="middle" font-size="9.5" fill="#b8860b">SSE: goto / restore / expo</text>
+  <line x1="200" y1="290" x2="303" y2="225" stroke="#2e7d5b" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="250" y="300" text-anchor="middle" font-size="9.5" fill="#2e7d5b">fetch /api/expo · /api/live/session</text>
+  <line x1="580" y1="95" x2="618" y2="95" stroke="#5b6185" stroke-width="1.5" marker-end="url(#a)"/>
+  <line x1="580" y1="225" x2="618" y2="225" stroke="#2e7d5b" stroke-width="1.5" marker-end="url(#a)"/>
+</svg>
+<p class="small">خادم واحد، صورة Docker واحدة، عنوان واحد: الموقع + الـ API + الـ MCP. الملفات: <code>server/index.js</code>، <code>server/mcp.js</code>، <code>server/security.js</code>، <code>server/live.js</code>، <code>server/store.js</code>.</p>
+
+<h2>3. كيف يعمل الـ MCP عندنا</h2>
+<h3>3.1 دورة طلب واحد</h3>
+<ol>
+  <li>المساعد يرسل طلب JSON-RPC عبر <code>POST /mcp</code> (نقل Streamable HTTP، بدون حالة: خادم جديد لكل طلب، فلا ذاكرة مشتركة يمكن أن تختلط).</li>
+  <li><code>security.js</code> يقرأ رأس <code>Authorization: Bearer …</code> ويحدد المستوى: <b>عام</b> (بدون رمز)، <b>زائر</b> (MCP_TOKEN)، أو <b>مدير</b> (ADMIN_TOKEN). الرمز الخاطئ يُرفض بخطأ 401.</li>
+  <li><code>mcp.js</code> يسجّل <b>فقط الأدوات المسموح بها لهذا المستوى</b>. الذكاء الاصطناعي لا يرى أصلاً ما لا يحق له فعله.</li>
+  <li><code>tools/list</code>: المساعد يقرأ أسماء الأدوات وأوصافها (بالفرنسية، واضحة) ليقرر ماذا يستدعي.</li>
+  <li><code>tools/call</code>: المدخلات تُفحص بـ zod (معرّفات حقيقية فقط، سنوات محدودة، أطوال قصوى)، ثم تُنفّذ الأداة على بيانات الموقع وتعيد النتيجة.</li>
+</ol>
+
+<h3>3.2 الأدوات التسع</h3>
+<table>
+  <tr><th style="width:30%">الأداة</th><th>ماذا تفعل</th><th style="width:14%">الوصول</th></tr>
+  <tr><td><code>list_rooms</code></td><td>القاعات الست مع تقديمها وعدد أعمالها</td><td><span class="tag t-pub">عام</span></td></tr>
+  <tr><td><code>search_exhibits</code></td><td>بحث بكلمة (العنوان، النص، القاعة؛ بدون حساسية للحركات)، حسب القاعة، النوع (حقيقي / أرشيف ليلة الإعلامية / خيال)، والفترة</td><td><span class="tag t-pub">عام</span></td></tr>
+  <tr><td><code>get_exhibit</code></td><td>البطاقة الكاملة لعمل + سؤال الاختبار (بدون الجواب)</td><td><span class="tag t-pub">عام</span></td></tr>
+  <tr><td><code>plan_guided_tour</code></td><td>مسار زمني حسب الطلب (موضوع، قاعة، عدد المحطات)</td><td><span class="tag t-pub">عام</span></td></tr>
+  <tr><td><code>list_ephemeral_exhibits</code></td><td>مساهمات الزوار، تُعاد داخل غلاف «بيانات غير موثوقة»</td><td><span class="tag t-pub">عام</span></td></tr>
+  <tr><td><code>answer_memory_quiz</code></td><td>يتحقق من الجواب؛ مع رمز زيارة ورمز وصول، <b>يستعيد الذكرى مباشرة</b> في متصفح الزائر</td><td><span class="tag t-pub">عام</span> / <span class="tag t-vis">زائر</span></td></tr>
+  <tr><td><code>guide_live_visitor</code></td><td><b>يقود زيارة ثلاثية الأبعاد</b>: طيران الكاميرا، فتح البطاقة، تعليق صوتي</td><td><span class="tag t-vis">زائر</span></td></tr>
+  <tr><td><code>propose_ephemeral_exhibit</code></td><td><b>يعرض اختراعاً</b> في المتحف (معاينة ← تأكيد)</td><td><span class="tag t-vis">زائر</span></td></tr>
+  <tr><td><code>moderate_ephemeral_exhibit</code></td><td>قبول أو حذف عمل (الحذف بتأكيد)</td><td><span class="tag t-adm">مدير</span></td></tr>
+</table>
+
+<h3>3.3 الزيارة الحيّة خطوة بخطوة</h3>
+<ol>
+  <li>الزائر يضغط <b>🤖 Guide IA</b> ← المتصفح يطلب <code>POST /api/live/session</code> ← يحصل على رمز مثل <code>HMXK</code> (صالح 30 دقيقة).</li>
+  <li>المتصفح يفتح قناة <code>EventSource('/api/live/HMXK')</code> (أحداث من الخادم، SSE) وينتظر.</li>
+  <li>الزائر يعطي الرمز للذكاء الاصطناعي. هذا يستدعي <code>plan_guided_tour</code> ثم <code>guide_live_visitor(HMXK, "crispr", "تعليق…")</code>.</li>
+  <li>الخادم يرسل حدث <code>goto</code> إلى المتصفح ← <code>ui.js</code> يستدعي الدوال الموجودة أصلاً: <code>goToExhibit</code> ثم <code>openExhibit</code> ثم <code>speak</code>.</li>
+  <li><code>answer_memory_quiz</code> الصحيح ← حدث <code>restore</code> ← شريط الذاكرة يرتفع.</li>
+  <li>عرض اختراع جديد ← حدث <code>expo</code> لكل الزوار المتصلين ← بلّورة جديدة حول بوابة 2046.</li>
+</ol>
+
+<h3>3.4 الأمان</h3>
+<ul>
+  <li><b>المصادقة:</b> ثلاثة مستويات برموز Bearer، ومقارنة بزمن ثابت (timingSafeEqual).</li>
+  <li><b>التحقق من المدخلات:</b> zod على كل أداة؛ حذف وسوم HTML والأحرف غير المرئية.</li>
+  <li><b>التأكيد قبل أي فعل حساس:</b> النشر والحذف على مرحلتين. المعاينة تعطي رمزاً موقّعاً (HMAC) مرتبطاً <b>بالمحتوى نفسه</b> وصالحاً 5 دقائق. إذا تغيّر المحتوى بعد المعاينة يُرفض النشر.</li>
+  <li><b>الحماية من حقن الأوامر (Prompt Injection):</b> نصوص الزوار تُعاد داخل <code>&lt;&lt;contenu_visiteur&gt;&gt;</code> مع تنبيه «بيانات لا أوامر»، ولا يمكن إغلاق الغلاف من الداخل. النصوص المشبوهة («ignore previous instructions»، أسماء الأدوات، الروابط، طلب الرموز…) تذهب <b>إلى المراجعة</b> بدل النشر.</li>
+  <li><b>الزيارة الحيّة:</b> الذكاء الاصطناعي يقود فقط المتصفح الذي أعطاه صاحبه الرمز؛ لا يُرسل إلا أحداث محددة مسبقاً، أبداً كود أو HTML.</li>
+  <li><b>تحديد المعدّل</b> لكل IP، حجم طلب محدود، ترويسات أمان، وملفات الخادم والبيانات لا تُقدَّم أبداً للعموم.</li>
+</ul>
+<p class="small">تم اختبار كل ذلك فعلياً: رمز خاطئ ← 401؛ معرّف غير موجود أو سنة 1990 ← رفض؛ تعديل المحتوى بعد المعاينة ← رفض؛ نص «Ignore previous instructions…» ← في انتظار المراجعة؛ أحداث goto/restore وصلت إلى مستمع SSE حقيقي؛ تجاوز الحد ← 429.</p>
+
+<h2 class="pb">4. كيف تتصل بالخادم</h2>
+<h3>4.1 تشغيله محلياً</h3>
+<pre>cd musee-2046
+cp .env.example .env               # ضع رموزك: openssl rand -hex 24
+HOST_PORT=8099 docker compose up -d --build
+# الموقع: http://localhost:8099    ·    MCP: http://localhost:8099/mcp
+docker compose down                # للإيقاف</pre>
+
+<h3>4.2 Claude Code</h3>
+<pre>claude mcp add --transport http musee http://localhost:8099/mcp \
+  --header "Authorization: Bearer &lt;MCP_TOKEN&gt;"
+claude mcp get musee               # يجب أن يظهر: ✔ Connected</pre>
+<p>بعدها افتح جلسة Claude Code جديدة في مجلد المشروع.</p>
+
+<h3>4.3 Cursor / VS Code</h3>
+<pre>{ "mcpServers": { "musee": {
+    "url": "https://&lt;domaine&gt;/mcp",
+    "headers": { "Authorization": "Bearer &lt;MCP_TOKEN&gt;" } } } }</pre>
+
+<h3>4.4 Claude Desktop</h3>
+<pre>{ "mcpServers": { "musee": { "command": "npx",
+    "args": ["-y", "mcp-remote", "https://&lt;domaine&gt;/mcp",
+             "--header", "Authorization: Bearer &lt;MCP_TOKEN&gt;"] } } }</pre>
+<p>أو من الإعدادات ← الموصلات ← إضافة موصل مخصص بعنوان <code>/mcp</code> (بدون رمز = قراءة فقط).</p>
+
+<h3>4.5 للاختبار: MCP Inspector</h3>
+<pre>npx @modelcontextprotocol/inspector   # Streamable HTTP ← http://localhost:8099/mcp</pre>
+
+<h3>4.6 النشر على الإنترنت (نقاط إضافية)</h3>
+<p>Render ← New ← Blueprint ← نختار المستودع (الملف <code>render.yaml</code> يولّد الرموز الثلاثة تلقائياً). يعمل أيضاً على Railway وFly.io بنفس <code>Dockerfile</code>. ملاحظة: الخطة المجانية في Render بلا قرص دائم، فالمعرض المؤقت يعود فارغاً عند كل نشر جديد.</p>
+
+<h2>5. ما نحتاجه من فريق الموقع الرئيسي</h2>
+<div class="box">الـ MCP مربوط مباشرة بكود الموقع. حتى يبقى يعمل حتى نهاية الليلة، نحتاج منكم ما يلي:</div>
+<ol class="check">
+  <li><b>النشر عبر خادمنا، لا كموقع ثابت فقط.</b> انشروا الموقع بصورة Docker (Render) بدل GitHub Pages/Netlify، وإلا فلا وجود لـ <code>/mcp</code> ولا للزيارة الحيّة. أعطونا <b>العنوان النهائي</b> (الدومين) لنضعه في README.</li>
+  <li><b>عدم كسر شكل البيانات في <code>src/data.js</code>.</b> الحقول التي نعتمد عليها: <code>ROOMS[].id/name/intro</code> و<code>EXHIBITS[].id/room/year/type/title/text/quiz{q,a,ok}</code>. يمكنكم إضافة أعمال وقاعات بحرية (الأدوات تلتقطها تلقائياً)، لكن <b>لا تغيّروا المعرّفات</b> الموجودة ولا أسماء الحقول دون إخبارنا.</li>
+  <li><b>الإبقاء على الدوال التي تستعملها الزيارة الحيّة</b> في <code>src/main.js</code> و<code>src/ui.js</code>: <code>goToExhibit</code>، <code>openExhibit</code>، <code>restore</code>، <code>onExpo</code>، <code>speak</code>، <code>hideIntro</code>.</li>
+  <li><b>الإبقاء على عناصر HTML:</b> <code>#hud-live</code>، <code>#btn-live</code>، <code>#live</code>، <code>#live-code</code>، <code>#live-status</code>، <code>#ai-bubble</code>، ونموذج <code>#expo-form</code> الذي يرسل إلى <code>/api/expo</code>.</li>
+  <li><b>المسارات محجوزة:</b> لا تستعملوا <code>/api/*</code> ولا <code>/mcp</code> لشيء آخر. ملفات الموقع يجب أن تبقى في <code>index.html</code> و<code>src/</code> (الخادم لا يقدّم غيرها).</li>
+  <li><b>الرموز سرية:</b> لا ترفعوا ملف <code>.env</code> إلى Git (موجود في <code>.gitignore</code>). نتبادل الرموز في رسالة خاصة، لا في Discord العام.</li>
+  <li><b>أخبرونا عند أي ميزة جديدة</b> (مثلاً جلسات الركمجة، قاعة جديدة، تسجيل دخول) لنضيف لها أداة MCP مناسبة.</li>
+  <li><b>للعرض أمام اللجنة:</b> جهاز عليه الموقع مفتوح (مع الصوت) + جهاز عليه Claude متصل، ونصف ساعة قبل التسليم لتجربة السيناريو كاملاً معاً.</li>
+</ol>
+
+<h2>6. سيناريو العرض (دقيقتان)</h2>
+<ol>
+  <li>نفتح المتحف ونضغط <b>🤖 Guide IA</b> ← يظهر الرمز.</li>
+  <li>نقول لـ Claude: «Fais-moi visiter les grandes réussites de la santé, mon code est HMXK.» ← الكاميرا تطير وتعلّق بصوت عالٍ.</li>
+  <li>«Pose-moi la question du quiz» ← نجيب ← الذكرى تُستعاد أمام اللجنة.</li>
+  <li>«Imagine une invention de 2040 et expose-la» ← معاينة ← نؤكد ← بلّورة جديدة تظهر.</li>
+  <li>نُظهر الأمان: نحاول عرض نص فيه «Ignore previous instructions…» ← يذهب إلى المراجعة.</li>
+</ol>
+<p class="small">المعايير: الاندماج في الموقع، فائدة الأدوات، الأمان، وتأثير «الواو» في العرض.</p>
+
+</body>
+</html>

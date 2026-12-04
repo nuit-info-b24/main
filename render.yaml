@@ -1,0 +1,17 @@
+# Déploiement Render (Blueprint) : New → Blueprint → choisir ce dépôt.
+services:
+  - type: web
+    name: musee-2046
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: MCP_TOKEN
+        generateValue: true
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: CONFIRM_SECRET
+        generateValue: true
+    # Offre gratuite : pas de disque persistant, l'expo éphémère repart à zéro à chaque redéploiement.
+    # Avec une offre payante, ajoutez :
+    # disk: { name: data, mountPath: /data, sizeGB: 1 }

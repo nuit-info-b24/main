@@ -1,0 +1,14 @@
+services:
+  musee:
+    build: .
+    ports:
+      - "${HOST_PORT:-8080}:8080"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - musee-data:/data
+    restart: unless-stopped
+
+volumes:
+  musee-data:

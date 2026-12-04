@@ -1,13 +1,370 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>museum-2046</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Musée des Réussites de l'Humanité · 2006–2046</title>
+  <meta name="description" content="Un musée 3D, libre et accessible, des inventions et découvertes de 2006 à 2046. Nuit de l'Info 2026." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%230b0d1f'/><path d='M21 8a9 9 0 1 0 3 11 7 7 0 0 1-3-11z' fill='%23ffd34d'/></svg>" />
+  <link rel="preload" href="src/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="src/style.css?v=mx89d24l" />
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "/src/data.js": "/src/data.js?v=mx89d24l",
+        "/src/earth.js": "/src/earth.js?v=mx89d24l",
+        "/src/exhibitscenes.js": "/src/exhibitscenes.js?v=mx89d24l",
+        "/src/footage.js": "/src/footage.js?v=mx89d24l",
+        "/src/icons.js": "/src/icons.js?v=mx89d24l",
+        "/src/main.js": "/src/main.js?v=mx89d24l",
+        "/src/models.js": "/src/models.js?v=mx89d24l",
+        "/src/news.js": "/src/news.js?v=mx89d24l",
+        "/src/people.js": "/src/people.js?v=mx89d24l",
+        "/src/textures.js": "/src/textures.js?v=mx89d24l",
+        "/src/timewarp.js": "/src/timewarp.js?v=mx89d24l",
+        "/src/tv.js": "/src/tv.js?v=mx89d24l",
+        "/src/ui.js": "/src/ui.js?v=mx89d24l",
+        "/src/world.js": "/src/world.js?v=mx89d24l"
+    } }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#" id="skip-text">Passer au mode texte accessible</a>
+  <div id="app" aria-hidden="true"></div>
+
+  <!-- Chargement -->
+  <div id="loader" role="status" aria-live="polite">
+    <div class="brand-mark lg" aria-hidden="true"></div>
+    <div class="loader-bar"><span></span></div>
+    <p>Calibrage du voyage temporel…</p>
+  </div>
+  <script>setTimeout(() => { const l = document.getElementById('loader'); if (l && !l.classList.contains('done')) l.querySelector('p').textContent = 'Chargement long… vérifiez la connexion (Three.js est chargé depuis un CDN).'; }, 12000);</script>
+  <div id="flash" aria-hidden="true"></div>
+
+  <!-- Bandeau d'entrée de salle -->
+  <div id="room-banner" role="status" aria-live="polite"><span class="kicker">Vous entrez dans</span><h3></h3><p></p></div>
+  <div id="hint" hidden><span data-icon="mouse-pointer-2"></span> Cliquez pour regarder · <kbd>Z Q S D</kbd> avancer · <kbd>E</kbd> examiner · <kbd>?</kbd> guide</div>
+
+  <!-- ============ ACCUEIL ============ -->
+  <section id="intro" class="overlay" role="dialog" aria-labelledby="intro-title">
+    <div class="intro-top">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Musée 2046</span></div>
+      <button id="intro-theme" class="icon-btn theme-toggle" aria-label="Basculer le mode clair ou sombre"></button>
+    </div>
+    <div class="card intro-card">
+      <p class="kicker">Nuit de l'Info 2026 · 20<sup>e</sup> édition</p>
+      <h1 id="intro-title">Musée des Réussites<br />de l'Humanité</h1>
+      <p class="years"><span>2006</span><i aria-hidden="true"></i><span class="fut">2046</span></p>
+      <p class="story">Vous avez tapé n'importe quoi dans le prompt d'une IA obscure… et vous voilà revenu·e de <strong>2046</strong>.
+        Vous y avez vu ce que l'Humanité a réussi. Mais <strong>vos souvenirs du futur s'effacent</strong> :
+        parcourez le musée et restaurez-les avant qu'ils ne disparaissent.</p>
+      <div class="actions">
+        <button id="btn-enter" class="primary lg"><span data-icon="play"></span>Entrer dans le musée</button>
+        <button id="btn-tour" class="lg"><span data-icon="headphones"></span>Visite guidée</button>
+      </div>
+      <div class="actions secondary">
+        <button id="btn-text" class="ghost"><span data-icon="book-open"></span>Mode texte accessible</button>
+        <button id="btn-live" class="ghost"><span data-icon="bot"></span>Visite par une IA</button>
+        <button id="btn-2046" class="ghost"><span data-icon="tv"></span>Voyage en 2046</button>
+        <button id="btn-guide" class="ghost"><span data-icon="circle-help"></span>Guide du musée</button>
+      </div>
+      <ul class="facts" aria-label="Le musée en chiffres">
+        <li><b>23</b> œuvres</li><li><b>5</b> salles</li><li><b>40</b> ans d'histoire</li><li><b>3</b> sujets réunis</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ HUD ============ -->
+  <header id="hud" hidden>
+    <div class="hud-left">
+      <div class="brand small"><span class="brand-mark" aria-hidden="true"></span><span>Musée 2046</span></div>
+      <div class="memory" aria-live="polite" id="coach-memory">
+        <span class="label"><span data-icon="timer"></span>Mémoire du futur</span>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Mémoire du futur"><div id="memory-fill"></div></div>
+        <span id="memory-text" class="num">100 %</span>
+        <span id="restored-text" class="restored">0 / 23 restaurés</span>
+      </div>
+    </div>
+    <nav class="hud-actions" aria-label="Actions du musée">
+      <button id="hud-2046" class="tb tb-2046" title="Traverser le portail : le journal de 2046"><span data-icon="tv"></span><span class="t">2046</span></button>
+      <button id="hud-tour" class="tb" title="Visite guidée (V)"><span data-icon="headphones"></span><span class="t">Visite</span></button>
+      <button id="hud-live" class="tb" title="Laisser une IA vous guider (MCP)"><span data-icon="bot"></span><span class="t">Guide IA</span></button>
+      <button id="hud-expo" class="tb" title="Exposition éphémère"><span data-icon="sparkles"></span><span class="t">Expo</span></button>
+      <button id="hud-text" class="tb" title="Mode texte (T)"><span data-icon="book-open"></span><span class="t">Texte</span></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button id="hud-theme" class="tb icon-only theme-toggle" aria-label="Basculer le mode clair ou sombre"></button>
+      <button id="hud-settings" class="tb icon-only" title="Accessibilité & réglages" aria-label="Accessibilité et réglages"><span data-icon="settings"></span></button>
+      <button id="hud-help" class="tb icon-only" title="Guide du musée (?)" aria-label="Guide du musée"><span data-icon="circle-help"></span></button>
+    </nav>
+  </header>
+
+  <div id="crosshair" hidden></div>
+  <div id="prompt" hidden></div>
+  <canvas id="minimap" width="220" height="300" hidden aria-label="Plan du musée : cliquez une salle pour vous y rendre"></canvas>
+  <div id="timeline" hidden role="navigation" aria-label="Frise chronologique 2006 à 2046"></div>
+  <div id="dpad" hidden>
+    <button data-move="f" aria-label="Avancer">▲</button>
+    <button data-move="l" aria-label="Gauche">◀</button>
+    <button data-move="b" aria-label="Reculer">▼</button>
+    <button data-move="r" aria-label="Droite">▶</button>
+  </div>
+
+  <!-- ============ FICHE D'ŒUVRE ============ -->
+  <aside id="panel" class="side" role="dialog" aria-modal="false" aria-labelledby="p-title" hidden>
+    <div class="p-screen">
+      <canvas id="p-screen" width="640" height="360" aria-hidden="true"></canvas>
+      <span class="p-live" aria-hidden="true"><i></i>Reportage</span>
+      <button class="close icon-btn" id="p-close" aria-label="Fermer la fiche"><span data-icon="x"></span></button>
+    </div>
+    <p class="p-overline"><span class="p-dot" aria-hidden="true"></span><span id="p-meta"></span></p>
+    <h2 id="p-title"></h2>
+    <dl class="p-facts">
+      <div><dt>Année</dt><dd id="p-year" class="num"></dd></div>
+      <div><dt>Nature</dt><dd><span class="badge" id="p-type"></span></dd></div>
+      <div><dt>Œuvre</dt><dd id="p-num" class="num"></dd></div>
+    </dl>
+    <div class="p-mem">
+      <div class="p-mem-head"><span>État du souvenir</span><span id="p-mem-pct" class="num"></span></div>
+      <div class="bar"><div id="p-mem"></div></div>
+    </div>
+    <p id="p-text" class="ex-text"></p>
+    <div id="p-demo"></div>
+    <div class="actions">
+      <button id="p-speak" class="primary"><span data-icon="volume-2"></span>Écouter la fiche</button>
+      <span id="p-mem-state" class="mem-state" aria-live="polite"></span>
+    </div>
+    <div class="tour-nav" id="p-tour" hidden>
+      <div class="tour-progress"><div id="p-tour-bar"></div></div>
+      <div class="tour-row">
+        <button id="p-prev" class="icon-btn" aria-label="Œuvre précédente"><span data-icon="chevron-left"></span></button>
+        <button id="p-auto" class="icon-btn" aria-label="Lecture automatique"><span data-icon="play"></span></button>
+        <span id="p-step" class="num"></span>
+        <button id="p-next" class="primary">Suivant<span data-icon="chevron-right"></span></button>
+        <button id="p-stop" class="ghost"><span data-icon="log-out"></span>Quitter</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ PLANÈTE 2046 · LE JOURNAL (de l'autre côté du portail) ============ -->
+  <section id="tv" class="overlay tv" role="dialog" aria-modal="true" aria-labelledby="tv-title" hidden>
+    <div class="tv-room">
+      <div class="tv-set">
+        <div class="tv-screen" id="tv-screen">
+          <div class="tv-frame">
+            <canvas id="tv-footage" width="960" height="540" aria-hidden="true"></canvas>
+            <header class="tv-top">
+              <div class="tv-logo"><span class="tv-dot" aria-hidden="true"></span><b id="tv-channel"></b><span id="tv-show"></span></div>
+              <span class="tv-live">EN DIRECT</span>
+              <time class="tv-clock" id="tv-clock"></time>
+            </header>
+            <div class="tv-stage">
+              <p class="tv-tag"><span class="rec" aria-hidden="true"></span>IMAGES 2046 · <span id="tv-place"></span><span class="tc" id="tv-tc" aria-hidden="true"></span></p>
+              <div class="tv-stats" id="tv-stats"></div>
+            </div>
+            <article class="tv-story" id="tv-story" aria-live="polite">
+              <p class="tv-cat" id="tv-cat"></p>
+              <h2 id="tv-title"></h2>
+              <p class="tv-lead" id="tv-lead"></p>
+            </article>
+            <div class="tv-anchor">
+              <span class="tv-avatar" aria-hidden="true"></span>
+              <div><span class="tv-anchor-name">Présenté par <b id="tv-anchor"></b></span><p class="tv-sub" id="tv-sub"></p></div>
+            </div>
+            <div class="tv-ticker" aria-hidden="true"><span class="tv-flash">FLASH</span><div class="tv-track" id="tv-ticker"></div></div>
+          </div>
+          <div class="tv-static" aria-hidden="true"></div>
+          <div class="tv-glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-chin" aria-hidden="true"><span class="tv-brand">PLANÈTE · 2046</span><span class="tv-led"></span></div>
+      </div>
+      <div class="tv-stand" aria-hidden="true"></div>
+
+      <div class="tv-remote">
+        <nav class="tv-rundown" id="tv-rundown" role="tablist" aria-label="Sommaire du journal"></nav>
+        <div class="tv-controls">
+          <button id="tv-back" class="ghost"><span data-icon="arrow-left"></span>Revenir en 2026</button>
+          <div class="tv-transport">
+            <button id="tv-prev" class="icon-btn" aria-label="Reportage précédent"><span data-icon="skip-back"></span></button>
+            <button id="tv-play" class="primary"></button>
+            <button id="tv-next" class="icon-btn" aria-label="Reportage suivant"><span data-icon="skip-forward"></span></button>
+            <span class="num" id="tv-num"></span>
+          </div>
+          <button id="tv-visit"><span data-icon="compass"></span>Voir au musée</button>
+        </div>
+        <p class="tv-fiction">Fiction — journal imaginaire de 2046, inspiré de tendances réelles de 2026.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RÉGLAGES ============ -->
+  <section id="settings" class="overlay" role="dialog" aria-labelledby="s-title" hidden>
+    <div class="card">
+      <button class="close icon-btn" data-close aria-label="Fermer"><span data-icon="x"></span></button>
+      <h2 id="s-title"><span data-icon="accessibility"></span>Accessibilité & réglages</h2>
+      <fieldset>
+        <legend>Affichage</legend>
+        <label class="row">Thème <select data-set="theme"><option value="dark">Sombre (nuit)</option><option value="light">Clair (jour)</option></select></label>
+        <label class="switch"><input type="checkbox" data-set="contrast" /><span>Contraste élevé</span></label>
+        <label class="switch"><input type="checkbox" data-set="big" /><span>Texte agrandi</span></label>
+        <label class="switch"><input type="checkbox" data-set="bloom" /><span>Effets lumineux (lueur des hologrammes)</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Confort</legend>
+        <label class="switch"><input type="checkbox" data-set="calm" /><span>Mouvement réduit</span></label>
+        <label class="switch"><input type="checkbox" data-set="tts" /><span>Lecture vocale automatique des fiches</span></label>
+        <label class="row">Sensibilité de la souris <input type="range" min="0.5" max="3" step="0.1" data-set="sens" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>Jeu</legend>
+        <label class="switch"><input type="checkbox" data-set="fade" /><span>Les souvenirs s'effacent</span></label>
+      </fieldset>
+      <p class="hint">Vos réglages restent dans votre navigateur.</p>
+    </div>
+  </section>
+
+  <!-- ============ EXPO ÉPHÉMÈRE ============ -->
+  <section id="expo" class="overlay" role="dialog" aria-labelledby="e-title" hidden>
+    <div class="card wide">
+      <button class="close icon-btn" data-close aria-label="Fermer"><span data-icon="x"></span></button>
+      <h2 id="e-title"><span data-icon="sparkles"></span>Exposition éphémère</h2>
+      <p class="lead">Vous aussi, vous avez vu 2046. Quelle invention mérite sa place au musée ? Elle apparaîtra en cristal autour du portail 2046.</p>
+      <form id="expo-form" class="grid-form">
+        <label>Nom de l'invention <input name="title" required maxlength="60" /></label>
+        <label>Année (2026–2046) <input name="year" type="number" min="2026" max="2046" value="2035" required /></label>
+        <label class="full">Description <textarea name="text" required maxlength="400" rows="3"></textarea></label>
+        <label>Proposé par <input name="author" maxlength="40" placeholder="Anonyme" /></label>
+        <div class="form-end"><button class="primary"><span data-icon="sparkles"></span>Exposer</button></div>
+      </form>
+      <ul id="expo-list"></ul>
+    </div>
+  </section>
+
+  <!-- ============ MODE TEXTE ============ -->
+  <section id="textmode" class="overlay scroll" role="dialog" aria-labelledby="t-title" hidden>
+    <div class="card wide">
+      <button class="close icon-btn" data-close aria-label="Fermer le mode texte"><span data-icon="x"></span></button>
+      <h2 id="t-title"><span data-icon="book-open"></span>Le musée en mode texte</h2>
+      <p class="lead">Toutes les œuvres, lisibles au clavier et par lecteur d'écran, classées par salle.</p>
+      <div id="text-content"></div>
+    </div>
+  </section>
+
+  <!-- ============ GUIDE DU MUSÉE ============ -->
+  <section id="help" class="overlay" role="dialog" aria-labelledby="h-title" hidden>
+    <div class="card wide guide">
+      <button class="close icon-btn" data-close aria-label="Fermer"><span data-icon="x"></span></button>
+      <h2 id="h-title"><span data-icon="compass"></span>Guide du musée</h2>
+      <div class="tabs" role="tablist" aria-label="Rubriques du guide">
+        <button role="tab" id="tab-start" aria-controls="pane-start" aria-selected="true">Démarrer</button>
+        <button role="tab" id="tab-keys" aria-controls="pane-keys" aria-selected="false" tabindex="-1">Commandes</button>
+        <button role="tab" id="tab-rooms" aria-controls="pane-rooms" aria-selected="false" tabindex="-1">Salles</button>
+        <button role="tab" id="tab-a11y" aria-controls="pane-a11y" aria-selected="false" tabindex="-1">Accessibilité</button>
+        <button role="tab" id="tab-ia" aria-controls="pane-ia" aria-selected="false" tabindex="-1">Guide IA</button>
+      </div>
+
+      <div role="tabpanel" id="pane-start" aria-labelledby="tab-start" class="pane">
+        <ol class="steps">
+          <li><b>Explorez.</b> La grande galerie va de 2006 (entrée) à 2046 (le portail). Six salles thématiques s'ouvrent sur les côtés.</li>
+          <li><b>Examinez.</b> Visez une œuvre et appuyez sur <kbd>E</kbd> (ou cliquez / touchez) pour ouvrir sa fiche.</li>
+          <li><b>Restaurez.</b> Les souvenirs pâlissent avec le temps. Regardez le reportage d'une œuvre quelques secondes pour la raviver.</li>
+          <li><b>Gagnez.</b> Restaurez les 23 souvenirs pour sauvegarder la mémoire du futur.</li>
+        </ol>
+        <div class="legend">
+          <span class="badge reel">Fait historique</span> réel et vérifiable
+          <span class="badge nuit">Archive de la Nuit</span> sujets 2018 et 2020
+          <span class="badge futur">Souvenir du futur</span> fiction 2026–2046
+        </div>
+        <div class="actions left"><button id="guide-tuto" class="primary"><span data-icon="rotate-ccw"></span>Relancer le tutoriel interactif</button></div>
+      </div>
+
+      <div role="tabpanel" id="pane-keys" aria-labelledby="tab-keys" class="pane" hidden>
+        <table class="keys">
+          <tr><th>Se déplacer</th><td><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · flèches</td></tr>
+          <tr><th>Courir</th><td><kbd>Maj</kbd></td></tr>
+          <tr><th>Regarder</th><td>Clic pour capturer la souris, <kbd>Échap</kbd> pour la libérer · ou glisser</td></tr>
+          <tr><th>Examiner</th><td><kbd>E</kbd> · <kbd>Entrée</kbd> · clic</td></tr>
+          <tr><th>Visite guidée</th><td><kbd>V</kbd></td></tr>
+          <tr><th>Plan agrandi</th><td><kbd>M</kbd> — cliquez une salle pour vous y rendre</td></tr>
+          <tr><th>Mode texte</th><td><kbd>T</kbd></td></tr>
+          <tr><th>Guide</th><td><kbd>?</kbd></td></tr>
+          <tr><th>Mobile</th><td>Glisser pour regarder · croix pour avancer · toucher une œuvre</td></tr>
+        </table>
+      </div>
+
+      <div role="tabpanel" id="pane-rooms" aria-labelledby="tab-rooms" class="pane" hidden>
+        <ul class="room-list" id="guide-rooms"></ul>
+      </div>
+
+      <div role="tabpanel" id="pane-a11y" aria-labelledby="tab-a11y" class="pane" hidden>
+        <ul class="ticks">
+          <li><b>Mode texte</b> complet : tout le musée sans 3D, au clavier ou au lecteur d'écran.</li>
+          <li><b>Lecture vocale</b> de chaque fiche (bouton Écouter, ou automatique dans les réglages).</li>
+          <li><b>Thème clair ou sombre</b>, <b>contraste élevé</b> et <b>texte agrandi</b>.</li>
+          <li><b>Mouvement réduit</b> : plus d'animations ni de transitions (suit le réglage du système).</li>
+          <li>Le mode jeu (effacement des souvenirs) peut être <b>désactivé</b>.</li>
+        </ul>
+        <div class="actions left"><button id="guide-settings"><span data-icon="settings"></span>Ouvrir les réglages</button></div>
+      </div>
+
+      <div role="tabpanel" id="pane-ia" aria-labelledby="tab-ia" class="pane" hidden>
+        <p>Un assistant IA (Claude, ChatGPT, Cursor…) connecté au serveur <abbr title="Model Context Protocol">MCP</abbr> du musée peut vous faire visiter :
+          il vous déplace d'œuvre en œuvre, commente à voix haute et peut exposer des créations dans l'expo éphémère.</p>
+        <ol class="steps">
+          <li>Cliquez sur <b>Guide IA</b> : un code à 4 caractères s'affiche.</li>
+          <li>Donnez ce code à votre assistant : « Fais-moi visiter la salle des Océans, mon code est … ».</li>
+          <li>Laissez-vous guider. Vous gardez la main à tout moment.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TUTORIEL INTERACTIF ============ -->
+  <div id="coach-spot" hidden aria-hidden="true"></div>
+  <div id="coach" role="dialog" aria-live="polite" aria-labelledby="coach-title" hidden>
+    <p class="kicker" id="coach-step"></p>
+    <h3 id="coach-title"></h3>
+    <p id="coach-text"></p>
+    <div class="coach-dots" id="coach-dots" aria-hidden="true"></div>
+    <div class="coach-actions">
+      <button id="coach-skip" class="ghost">Passer</button>
+      <button id="coach-prev" class="icon-btn" aria-label="Étape précédente"><span data-icon="chevron-left"></span></button>
+      <button id="coach-next" class="primary">Suivant</button>
+    </div>
+  </div>
+
+  <!-- ============ VISITE PAR IA (MCP) ============ -->
+  <section id="live" class="overlay" role="dialog" aria-labelledby="l-title" hidden>
+    <div class="card">
+      <button class="close icon-btn" data-close aria-label="Fermer"><span data-icon="x"></span></button>
+      <h2 id="l-title"><span data-icon="bot"></span>Visite guidée par une IA</h2>
+      <p class="lead">Donnez ce code à votre assistant IA (Claude, ChatGPT, Cursor…) connecté au serveur MCP du musée.
+        Il pourra vous faire visiter, commenter les œuvres à voix haute et restaurer vos souvenirs.</p>
+      <p class="live-code" id="live-code" aria-live="polite">····</p>
+      <p class="hint" id="live-status" aria-live="polite">Connexion…</p>
+      <p class="hint">Exemple : « Fais-moi visiter les réussites de la santé, mon code est <span id="live-code-2">····</span> ».</p>
+      <div class="actions">
+        <button class="primary" data-close>Je suis prêt·e</button>
+        <button id="live-stop" class="ghost">Arrêter la visite IA</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="ai-bubble" role="status" aria-live="polite" hidden></div>
+
+  <div id="win" class="overlay" role="alertdialog" aria-labelledby="w-title" hidden>
+    <div class="card intro-card">
+      <div class="brand-mark lg" aria-hidden="true"></div>
+      <h2 id="w-title">Mémoire du futur sauvegardée</h2>
+      <p class="lead">Vous avez restauré les 23 souvenirs. Le futur que vous avez aperçu est désormais entre vos mains — à vous de le construire.</p>
+      <div class="actions"><button class="primary" data-close>Continuer la visite</button></div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <noscript><p style="padding:2rem;color:#fff">Ce musée nécessite JavaScript et WebGL.</p></noscript>
+  <script type="module" src="src/main.js?v=mx89d24l"></script>
+</body>
 </html>

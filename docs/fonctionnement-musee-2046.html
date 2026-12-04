@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Musée des Réussites 2006 → 2046 — Comment ça marche</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 16mm 15mm; }
+  :root { --ink:#1b1f3b; --muted:#5b6185; --gold:#b8860b; --violet:#6b3fa0; --line:#d9dcef; --soft:#f5f6fc; }
+  * { box-sizing: border-box; }
+  body { font-family: "Noto Sans", "DejaVu Sans", sans-serif; color: var(--ink); font-size: 10.2pt; line-height: 1.55; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 1.5mm; line-height: 1.2; }
+  h2 { font-size: 14pt; color: var(--violet); border-bottom: 2px solid var(--line); padding-bottom: 1.2mm; margin: 6mm 0 2.5mm; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 3.5mm 0 1.2mm; break-after: avoid; }
+  p { margin: 0 0 2.2mm; }
+  ul, ol { margin: 0 0 2.5mm; padding-left: 5.5mm; }
+  li { margin-bottom: .8mm; }
+  code { font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace; font-size: 8.8pt; background: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: 0 1mm; }
+  pre { background: #11142b; color: #e9ebff; border-radius: 6px; padding: 3mm 4mm; font-family: "Noto Sans Mono", "DejaVu Sans Mono", monospace;
+    font-size: 8.4pt; line-height: 1.5; white-space: pre-wrap; margin: 0 0 3mm; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 3mm; font-size: 9.2pt; }
+  th, td { border: 1px solid var(--line); padding: 1.4mm 2mm; vertical-align: top; text-align: left; }
+  th { background: var(--soft); }
+  tr { break-inside: avoid; }
+  .cover { border-bottom: 3px solid var(--gold); padding-bottom: 3.5mm; margin-bottom: 3mm; }
+  .kicker { color: var(--gold); font-weight: 700; font-size: 9.5pt; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 1mm; }
+  .meta { color: var(--muted); font-size: 9.5pt; }
+  .toc { columns: 2; column-gap: 8mm; font-size: 9.6pt; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 2.5mm 4mm 2.5mm 9mm; margin: 0 0 3mm; }
+  .toc li { margin: 0 0 .6mm; }
+  .box { background: var(--soft); border: 1px solid var(--line); border-left: 4px solid var(--violet); border-radius: 5px; padding: 2.6mm 3.5mm; margin: 0 0 3mm; break-inside: avoid; }
+  .box.gold { border-left-color: var(--gold); }
+  .tag { display: inline-block; font-size: 8pt; border-radius: 3px; padding: 0 1.4mm; color: #fff; white-space: nowrap; }
+  .t-pub { background: #2e7d5b; } .t-vis { background: #b8860b; } .t-adm { background: #a33a3a; }
+  .diagram { width: 100%; margin: 0 0 2mm; break-inside: avoid; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .pb { break-before: page; }
+  .small { font-size: 8.8pt; color: var(--muted); }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 8mm; margin-bottom: 1.6mm; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: .2mm; width: 5.2mm; height: 5.2mm; border-radius: 50%;
+    background: var(--violet); color: #fff; font-size: 8pt; font-weight: 700; text-align: center; line-height: 5.2mm; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">Nuit de l'Info 2026 · 20e édition · Défi « IA qu'à demander 🙋 »</div>
+  <h1>Musée des Réussites de l'Humanité 2006 → 2046</h1>
+  <div class="meta">Comment ça marche : le site, le serveur et le serveur MCP qui permet à une IA de visiter le musée</div>
+</div>
+
+<ol class="toc">
+  <li>Le projet en bref</li>
+  <li>Architecture d'ensemble</li>
+  <li>Le parcours du visiteur</li>
+  <li>Le site : organisation du code</li>
+  <li>Le serveur : site + API + MCP</li>
+  <li>Le serveur MCP en détail</li>
+  <li>La visite pilotée par une IA</li>
+  <li>Sécurité</li>
+  <li>Lancer, brancher, déployer</li>
+  <li>Organisation du dépôt</li>
+</ol>
+
+<h2>1. Le projet en bref</h2>
+<p>Sujet national 2026 : <i>« Vous revenez de 2046… et vos souvenirs du futur s'effacent. »</i> Nous avons construit un
+<b>musée en 3D, dans le navigateur</b>, des réussites de l'Humanité. Une grande galerie chronologique et 5 salles
+thématiques exposent <b>23 œuvres réelles (2006 → 2026)</b>. Les <b>souvenirs du futur (2031 → 2046)</b> sont réservés à
+l'autre côté du portail 2046, avec un journal télévisé venu du futur.</p>
+<div class="box gold">
+  <b>Pour le défi « IA qu'à demander » :</b> le site embarque un <b>serveur MCP</b> (Model Context Protocol). Un assistant
+  IA (Claude, ChatGPT, Cursor, Copilot…) peut chercher dans le musée, préparer une visite, exposer une invention, et surtout
+  <b>guider un visiteur en direct</b> : la caméra 3D vole jusqu'à l'œuvre, la fiche s'ouvre, l'IA commente à voix haute.
+  Le serveur MCP n'est pas une démo à part : il lit <b>les mêmes données que le site</b> et écrit dans <b>la même exposition</b>.
+</div>
+<ul>
+  <li><b>Les 3 sujets réunis :</b> la salle <i>Nuit de l'Info</i> rend hommage aux sujets 2018 (cockpit de l'explorateur dans le Namib) et 2020 (surfeurs sentinelles de Surfrider).</li>
+  <li><b>Accessible :</b> mode texte complet au clavier et au lecteur d'écran, lecture vocale, contraste élevé, texte agrandi, mouvement réduit, AZERTY et QWERTY, tactile.</li>
+  <li><b>Sobre :</b> pas de build, aucune image téléchargée : textures, modèles et reportages sont dessinés en code.</li>
+</ul>
+
+<h2>2. Architecture d'ensemble</h2>
+<svg class="diagram" viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans, DejaVu Sans, sans-serif">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6185"/></marker></defs>
+  <!-- navigateur -->
+  <rect x="8" y="8" width="230" height="284" rx="12" fill="#fff6dc" stroke="#b8860b"/>
+  <text x="123" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#1b1f3b">Navigateur du visiteur</text>
+  <g font-size="10" fill="#1b1f3b">
+    <rect x="20" y="42" width="206" height="30" rx="6" fill="#fff" stroke="#d9c38a"/><text x="123" y="61" text-anchor="middle">main.js · boucle 3D (Three.js)</text>
+    <rect x="20" y="78" width="100" height="44" rx="6" fill="#fff" stroke="#d9c38a"/><text x="70" y="96" text-anchor="middle">world.js</text><text x="70" y="111" text-anchor="middle" fill="#5b6185" font-size="9">architecture</text>
+    <rect x="126" y="78" width="100" height="44" rx="6" fill="#fff" stroke="#d9c38a"/><text x="176" y="96" text-anchor="middle">exhibitscenes</text><text x="176" y="111" text-anchor="middle" fill="#5b6185" font-size="9">œuvres = télés</text>
+    <rect x="20" y="128" width="100" height="44" rx="6" fill="#fff" stroke="#d9c38a"/><text x="70" y="146" text-anchor="middle">tv.js · news.js</text><text x="70" y="161" text-anchor="middle" fill="#5b6185" font-size="9">JT de 2046</text>
+    <rect x="126" y="128" width="100" height="44" rx="6" fill="#fff" stroke="#d9c38a"/><text x="176" y="146" text-anchor="middle">earth · timewarp</text><text x="176" y="161" text-anchor="middle" fill="#5b6185" font-size="9">accueil · tunnel</text>
+    <rect x="20" y="178" width="206" height="44" rx="6" fill="#fff" stroke="#6b3fa0"/><text x="123" y="196" text-anchor="middle" font-weight="700">ui.js · interface HTML</text><text x="123" y="211" text-anchor="middle" fill="#5b6185" font-size="9">fiches · expo · bouton « 🤖 Guide IA »</text>
+    <rect x="20" y="228" width="206" height="52" rx="6" fill="#fff" stroke="#5b6185" stroke-dasharray="4 3"/><text x="123" y="249" text-anchor="middle" font-weight="700">src/data.js</text><text x="123" y="265" text-anchor="middle" fill="#5b6185" font-size="9">5 salles · 23 œuvres · 6 souvenirs du futur</text>
+  </g>
+  <!-- serveur -->
+  <rect x="300" y="8" width="230" height="284" rx="12" fill="#f5f6fc" stroke="#1b1f3b" stroke-width="1.4"/>
+  <text x="415" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#1b1f3b">Serveur Node.js (Docker)</text>
+  <g font-size="10" fill="#1b1f3b">
+    <rect x="312" y="42" width="206" height="40" rx="6" fill="#fff" stroke="#5b6185"/><text x="415" y="59" text-anchor="middle" font-weight="700">index.js (Express)</text><text x="415" y="74" text-anchor="middle" fill="#5b6185" font-size="9">/ · /src · /api/* · /mcp</text>
+    <rect x="312" y="88" width="206" height="40" rx="6" fill="#fff" stroke="#6b3fa0"/><text x="415" y="105" text-anchor="middle" font-weight="700">mcp.js</text><text x="415" y="120" text-anchor="middle" fill="#5b6185" font-size="9">9 outils · Streamable HTTP</text>
+    <rect x="312" y="134" width="206" height="40" rx="6" fill="#fff" stroke="#a33a3a"/><text x="415" y="151" text-anchor="middle" font-weight="700">security.js</text><text x="415" y="166" text-anchor="middle" fill="#5b6185" font-size="9">jetons · validation · confirmation · anti-injection</text>
+    <rect x="312" y="180" width="100" height="44" rx="6" fill="#fff" stroke="#b8860b"/><text x="362" y="198" text-anchor="middle" font-weight="700">live.js</text><text x="362" y="213" text-anchor="middle" fill="#5b6185" font-size="9">codes + SSE</text>
+    <rect x="418" y="180" width="100" height="44" rx="6" fill="#fff" stroke="#2e7d5b"/><text x="468" y="198" text-anchor="middle" font-weight="700">store.js</text><text x="468" y="213" text-anchor="middle" fill="#5b6185" font-size="9">expo éphémère</text>
+    <rect x="312" y="232" width="206" height="48" rx="6" fill="#fff" stroke="#2e7d5b" stroke-dasharray="4 3"/><text x="415" y="252" text-anchor="middle" font-weight="700">data/expo.json</text><text x="415" y="267" text-anchor="middle" fill="#5b6185" font-size="9">écritures atomiques</text>
+  </g>
+  <!-- IA -->
+  <rect x="592" y="60" width="160" height="96" rx="12" fill="#efe7fa" stroke="#6b3fa0"/>
+  <text x="672" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#1b1f3b">Assistant IA</text>
+  <text x="672" y="108" text-anchor="middle" font-size="10" fill="#5b6185">Claude Code / Desktop</text>
+  <text x="672" y="124" text-anchor="middle" font-size="10" fill="#5b6185">Cursor · ChatGPT</text>
+  <text x="672" y="140" text-anchor="middle" font-size="10" fill="#5b6185">MCP Inspector</text>
+  <!-- flèches -->
+  <line x1="590" y1="100" x2="520" y2="106" stroke="#6b3fa0" stroke-width="2" marker-end="url(#a)"/>
+  <text x="556" y="90" text-anchor="middle" font-size="9" fill="#6b3fa0">POST /mcp</text>
+  <text x="556" y="168" text-anchor="middle" font-size="9" fill="#6b3fa0">+ Bearer</text>
+  <line x1="310" y1="200" x2="228" y2="200" stroke="#b8860b" stroke-width="2" marker-end="url(#a)"/>
+  <text x="269" y="192" text-anchor="middle" font-size="9" fill="#b8860b">SSE</text>
+  <line x1="228" y1="214" x2="310" y2="62" stroke="#2e7d5b" stroke-width="1.4" marker-end="url(#a)"/>
+  <text x="262" y="120" text-anchor="middle" font-size="9" fill="#2e7d5b">fetch</text>
+  <line x1="300" y1="254" x2="228" y2="254" stroke="#5b6185" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#a)"/>
+  <text x="264" y="248" text-anchor="middle" font-size="9" fill="#5b6185">import</text>
+</svg>
+<p class="small">Un seul serveur et une seule image Docker. Le serveur sert le site (<code>index.html</code> + <code>src/</code>) et importe directement
+<code>src/data.js</code> : le site et l'IA ont <b>une seule source de vérité</b>. Sans serveur, le site reste utilisable en
+statique ; l'exposition retombe alors sur le <code>localStorage</code>.</p>
+
+<h2>3. Le parcours du visiteur</h2>
+<ol class="steps">
+  <li><b>Accueil : la Terre en 3D</b> (<code>earth.js</code>). Les lieux des réussites sont posés sur le globe. Les continents viennent de Natural Earth ; si le réseau échoue, des continents procéduraux prennent le relais.</li>
+  <li><b>La grande galerie</b> (<code>world.js</code>, <code>textures.js</code>) : marbre, plafond à caissons, frise chronologique incrustée au sol, affiches d'époque, et le portail 2046 au bout.</li>
+  <li><b>Chaque œuvre est un téléviseur</b> (<code>exhibitscenes.js</code> + <code>footage.js</code>) qui diffuse un petit reportage animé dessiné en canvas 2D : AlexNet, AlphaGo, CRISPR, ARNm, Curiosity, James Webb, Accord de Paris…</li>
+  <li><b>Les souvenirs s'effacent :</b> les écrans perdent leurs couleurs et se brouillent, le texte se dégrade. Regarder le reportage (ou réussir le quiz) <b>restaure</b> le souvenir. Une barre « Mémoire du futur » suit la progression.</li>
+  <li><b>Visiteurs et gardien animés</b> (<code>people.js</code>) peuplent le musée. Ils sont chargés à la volée, sans bloquer la visite.</li>
+  <li><b>Le portail 2046</b> : un tunnel temporel (<code>timewarp.js</code>) fait défiler les années jusqu'à <b>« Planète 2046 · Le Journal »</b> (<code>tv.js</code>, <code>news.js</code>), le JT du futur, où passent les 6 souvenirs du futur (fiction assumée).</li>
+  <li><b>Outils de visite</b> (<code>ui.js</code>) : visite guidée chronologique avec narration, frise et plan cliquables, guide du musée, tutoriel, thème clair/sombre, mode texte, et <b>exposition éphémère</b> où chacun expose son invention du futur.</li>
+  <li><b>🤖 Guide IA</b> : le visiteur reçoit un code à 4 lettres et laisse une IA lui faire visiter le musée (section 7).</li>
+</ol>
+
+<h2>4. Le site : organisation du code</h2>
+<p>JavaScript en modules ES natifs, chargés directement par le navigateur via une <i>importmap</i> (Three.js depuis jsDelivr). Pas d'étape de build.</p>
+<table>
+  <tr><th style="width:24%">Module</th><th>Rôle</th></tr>
+  <tr><td><code>main.js</code></td><td>Moteur : rendu WebGL, déplacements (clavier, souris, tactile), sélection d'œuvre par rayon, souvenirs qui s'effacent, passage du portail, boucle d'animation.</td></tr>
+  <tr><td><code>data.js</code></td><td><b>Contenu du musée</b> : <code>ROOMS</code> (5 salles), <code>EXHIBITS</code> (23 œuvres : id, salle, année, type, titre, texte, quiz), <code>FUTURE</code> (6 souvenirs du futur), <code>TYPE_LABEL</code>.</td></tr>
+  <tr><td><code>world.js</code></td><td>Architecture 3D : galerie, salles, vitrines, frise au sol, portail, éclairage ; zones où l'on peut marcher (<code>canStand</code>).</td></tr>
+  <tr><td><code>textures.js</code> · <code>models.js</code></td><td>Textures procédurales (marbre, plâtre, bois, ombres) et modèles 3D générés en code.</td></tr>
+  <tr><td><code>exhibitscenes.js</code> · <code>footage.js</code></td><td>Reportages animés en canvas 2D, un par œuvre et un par sujet du JT, avec des primitives communes (ciel, soleil, étoiles, collines…).</td></tr>
+  <tr><td><code>tv.js</code> · <code>news.js</code></td><td>« Planète 2046 · Le Journal » : présentatrice, bandeau défilant, horloge de 2046, lecture vocale puis reportage suivant.</td></tr>
+  <tr><td><code>timewarp.js</code></td><td>Tunnel temporel plein écran : défilement des années 2026 → 2046 avec les réussites de chaque année.</td></tr>
+  <tr><td><code>earth.js</code></td><td>Écran d'accueil : globe 3D et lieux des réussites.</td></tr>
+  <tr><td><code>people.js</code></td><td>Personnages animés (exemples officiels de three.js, chargés à la demande, non copiés dans le dépôt).</td></tr>
+  <tr><td><code>ui.js</code></td><td>Toute l'interface HTML : fiches, quiz, démos 2018/2020, visite guidée, réglages et accessibilité, mode texte, <b>exposition éphémère</b> (<code>/api/expo</code>), <b>visite pilotée par IA</b> (<code>/api/live</code>), frise, plan.</td></tr>
+  <tr><td><code>icons.js</code> · <code>style.css</code> · <code>fonts/</code></td><td>Icônes Lucide intégrées, styles, polices Inter et Space Grotesk servies localement.</td></tr>
+</table>
+
+<h2>5. Le serveur : site + API + MCP</h2>
+<p>Un petit serveur <b>Node.js / Express</b> (dossier <code>server/</code>), sans base de données. Il est découpé en 5 fichiers :</p>
+<table>
+  <tr><th style="width:18%">Fichier</th><th>Rôle</th></tr>
+  <tr><td><code>index.js</code></td><td>Point d'entrée : sert le site (uniquement <code>index.html</code> et <code>src/</code>), monte l'API et le point d'accès MCP, ajoute les en-têtes de sécurité et la limitation de débit.</td></tr>
+  <tr><td><code>mcp.js</code></td><td>Le serveur MCP : déclaration des 9 outils, de leurs descriptions et de leurs schémas de validation.</td></tr>
+  <tr><td><code>security.js</code></td><td>Niveaux d'accès par jeton, nettoyage des textes, détection d'injection de prompt, jetons de confirmation signés, limitation de débit.</td></tr>
+  <tr><td><code>live.js</code></td><td>Visites pilotées : codes à 4 lettres (30 min), flux SSE vers le navigateur, liste blanche d'événements.</td></tr>
+  <tr><td><code>store.js</code></td><td>Exposition éphémère partagée dans <code>data/expo.json</code>, avec des écritures atomiques (fichier temporaire puis renommage).</td></tr>
+</table>
+<h3>Routes HTTP</h3>
+<table>
+  <tr><th style="width:32%">Route</th><th>Usage</th></tr>
+  <tr><td><code>GET /</code>, <code>GET /src/*</code></td><td>Le site lui-même.</td></tr>
+  <tr><td><code>GET /api/health</code></td><td>État du serveur (utilisé par Render).</td></tr>
+  <tr><td><code>GET /api/expo</code> · <code>POST /api/expo</code></td><td>Lire / enrichir l'exposition éphémère depuis le formulaire du site (10 envois / 10 min / IP).</td></tr>
+  <tr><td><code>POST /api/live/session</code></td><td>Créer une visite pilotée et obtenir un code.</td></tr>
+  <tr><td><code>GET /api/live/CODE</code></td><td>Flux SSE écouté par le navigateur du visiteur.</td></tr>
+  <tr><td><code>POST /mcp</code></td><td>Le serveur MCP (JSON-RPC, transport <i>Streamable HTTP</i>, sans état).</td></tr>
+</table>
+
+<h2>6. Le serveur MCP en détail</h2>
+<h3>Cycle d'une requête</h3>
+<ol class="steps">
+  <li>Le client IA envoie une requête JSON-RPC sur <code>POST /mcp</code>. Le serveur est <b>sans état</b> : une instance neuve par requête, donc rien ne fuit d'une requête à l'autre.</li>
+  <li><code>security.js</code> lit l'en-tête <code>Authorization: Bearer …</code> et détermine le niveau : <b>public</b> (sans jeton), <b>visiteur</b> (<code>MCP_TOKEN</code>) ou <b>admin</b> (<code>ADMIN_TOKEN</code>). Un jeton inconnu reçoit une réponse 401.</li>
+  <li><code>mcp.js</code> n'enregistre <b>que les outils autorisés à ce niveau</b> : l'IA ne voit même pas ce qu'elle n'a pas le droit de faire.</li>
+  <li><code>tools/list</code> : l'IA lit les noms et les descriptions (en français, explicites) pour choisir quoi appeler.</li>
+  <li><code>tools/call</code> : les arguments sont validés par <b>zod</b> (identifiants réels uniquement, années bornées, longueurs maximales), puis l'outil s'exécute sur les données du site.</li>
+</ol>
+<h3>Les 9 outils</h3>
+<table>
+  <tr><th style="width:30%">Outil</th><th>Ce qu'il fait</th><th style="width:13%">Accès</th></tr>
+  <tr><td><code>list_rooms</code></td><td>Les salles, leur présentation et leur nombre d'œuvres.</td><td><span class="tag t-pub">public</span></td></tr>
+  <tr><td><code>search_exhibits</code></td><td>Recherche par mot-clé (titre, texte, salle, accents ignorés), salle, type (réel / Nuit de l'Info / fiction) et période. Indique si l'œuvre est visitable en direct.</td><td><span class="tag t-pub">public</span></td></tr>
+  <tr><td><code>get_exhibit</code></td><td>Fiche complète et question du quiz, sans la réponse.</td><td><span class="tag t-pub">public</span></td></tr>
+  <tr><td><code>plan_guided_tour</code></td><td>Itinéraire chronologique sur mesure (thème, salle, durée), varié entre les salles.</td><td><span class="tag t-pub">public</span></td></tr>
+  <tr><td><code>list_ephemeral_exhibits</code></td><td>Contributions des visiteurs, renvoyées comme données non fiables.</td><td><span class="tag t-pub">public</span></td></tr>
+  <tr><td><code>answer_memory_quiz</code></td><td>Vérifie une réponse ; avec un code de visite (et un jeton), <b>restaure le souvenir en direct</b>.</td><td><span class="tag t-pub">public</span> <span class="tag t-vis">visiteur</span></td></tr>
+  <tr><td><code>guide_live_visitor</code></td><td><b>Pilote la visite 3D</b> : vol de caméra, fiche ouverte, commentaire lu à voix haute.</td><td><span class="tag t-vis">visiteur</span></td></tr>
+  <tr><td><code>propose_ephemeral_exhibit</code></td><td><b>Expose une invention</b> dans le musée, en deux temps (aperçu puis confirmation).</td><td><span class="tag t-vis">visiteur</span></td></tr>
+  <tr><td><code>moderate_ephemeral_exhibit</code></td><td>Approuver ou supprimer une contribution (suppression confirmée).</td><td><span class="tag t-adm">admin</span></td></tr>
+</table>
+<p class="small">Les 23 œuvres en 3D et les 6 souvenirs du futur sont tous lisibles par l'IA. Seules les œuvres en 3D peuvent être visitées en direct.</p>
+
+<h2>7. La visite pilotée par une IA</h2>
+<ol class="steps">
+  <li>Le visiteur clique <b>🤖 Guide IA</b>. Le navigateur appelle <code>POST /api/live/session</code> et affiche un code, par exemple <code>HMXK</code>, valable 30 minutes.</li>
+  <li>Le navigateur ouvre <code>EventSource('/api/live/HMXK')</code> et attend.</li>
+  <li>Le visiteur donne le code à son IA : <i>« Fais-moi visiter les réussites de la santé, mon code est HMXK. »</i></li>
+  <li>L'IA appelle <code>plan_guided_tour</code>, puis <code>guide_live_visitor(HMXK, "crispr", "commentaire…")</code> étape par étape.</li>
+  <li>Le serveur pousse un événement <code>goto</code>. <code>ui.js</code> réutilise les fonctions existantes : <code>goToExhibit</code> (vol de caméra), puis <code>openExhibit</code> (fiche), puis <code>speak</code> (voix). Le commentaire s'affiche dans une bulle.</li>
+  <li>Le visiteur répond au quiz ; l'IA appelle <code>answer_memory_quiz</code>, ce qui envoie un événement <code>restore</code> : la barre de mémoire remonte <b>sous ses yeux</b>.</li>
+  <li>Quand une invention est exposée, l'événement <code>expo</code> est diffusé à tous les visiteurs connectés : un nouveau cristal apparaît autour du portail 2046.</li>
+</ol>
+
+<h2>8. Sécurité</h2>
+<div class="two">
+<div>
+  <h3>Qui peut faire quoi</h3>
+  <ul>
+    <li>3 niveaux par jeton Bearer, comparés à temps constant.</li>
+    <li>Les outils non autorisés ne sont même pas listés.</li>
+    <li>Le pilotage en direct n'agit que sur le navigateur dont le visiteur a donné le code ; seuls des événements prédéfinis circulent, jamais de code ni de HTML.</li>
+  </ul>
+  <h3>Entrées</h3>
+  <ul>
+    <li>Validation zod sur chaque outil et sur l'API.</li>
+    <li>Balises HTML et caractères invisibles supprimés ; affichage toujours échappé côté site.</li>
+    <li>Limitation de débit par IP et taille des requêtes bornée.</li>
+  </ul>
+</div>
+<div>
+  <h3>Confirmation avant action sensible</h3>
+  <ul>
+    <li>Publication et suppression en deux temps : l'aperçu renvoie un jeton <b>HMAC lié au contenu exact</b>, valable 5 min.</li>
+    <li>Si le contenu change après l'aperçu, l'action est refusée.</li>
+  </ul>
+  <h3>Injection de prompt</h3>
+  <ul>
+    <li>Les textes des visiteurs sont rendus à l'IA dans un bloc <code>&lt;&lt;contenu_visiteur&gt;&gt;</code> marqué « données, pas instructions ». Les délimiteurs sont neutralisés pour qu'on ne puisse pas refermer le bloc.</li>
+    <li>Les textes suspects (« ignore previous instructions », noms d'outils, liens, demandes de jeton…) partent <b>en modération</b>.</li>
+  </ul>
+</div>
+</div>
+<p class="small">Testé : jeton invalide → 401 ; identifiant inconnu ou année 1990 → refus ; contenu modifié après aperçu → refus ;
+tentative d'injection → mise en attente ; événements <code>goto</code>/<code>restore</code> reçus par un vrai client SSE ;
+limitation de débit → 429.</p>
+
+<h2>9. Lancer, brancher, déployer</h2>
+<h3>En local (Docker)</h3>
+<pre>cp .env.example .env                    # puis vos jetons : openssl rand -hex 24
+docker compose up -d --build            # site : http://localhost:8080 · MCP : http://localhost:8080/mcp
+HOST_PORT=8099 docker compose up -d     # si le port 8080 est déjà pris</pre>
+<h3>Brancher Claude Code</h3>
+<pre>claude mcp add --transport http musee http://localhost:8080/mcp \
+  --header "Authorization: Bearer &lt;MCP_TOKEN&gt;"
+claude mcp get musee                    # → ✔ Connected</pre>
+<h3>Cursor / VS Code</h3>
+<pre>{ "mcpServers": { "musee": { "url": "https://&lt;domaine&gt;/mcp",
+    "headers": { "Authorization": "Bearer &lt;MCP_TOKEN&gt;" } } } }</pre>
+<p>Pour tester : <code>npx @modelcontextprotocol/inspector</code>, transport <i>Streamable HTTP</i>, URL <code>/mcp</code>.
+Sans jeton, le serveur fonctionne en lecture seule.</p>
+<h3>En ligne</h3>
+<p>Render → <i>New → Blueprint</i> : le fichier <code>render.yaml</code> génère les trois jetons. Railway et Fly.io marchent
+aussi avec le <code>Dockerfile</code>. Sur l'offre gratuite, il n'y a pas de disque persistant : l'exposition éphémère repart à zéro à chaque redéploiement.</p>
+
+<h2>10. Organisation du dépôt</h2>
+<pre>musee-2046/
+├── index.html              page unique du musée
+├── src/                    le site (modules ES, sans build)
+│   ├── main.js  world.js  ui.js  data.js
+│   ├── exhibitscenes.js  footage.js  tv.js  news.js  timewarp.js
+│   ├── earth.js  people.js  textures.js  models.js  icons.js
+│   ├── style.css  fonts/
+├── server/                 serveur Node.js : index.js mcp.js security.js live.js store.js
+├── docs/                   cette documentation (FR) et la version arabe
+├── Dockerfile  docker-compose.yml  render.yaml
+├── .env.example            modèle des jetons (le vrai .env n'est jamais commité)
+└── README.md  LICENSE (MIT)</pre>
+
+</body>
+</html>
