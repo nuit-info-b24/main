@@ -28,95 +28,20 @@ Projet pour la **Nuit de l'Info 2026 (20e édition)**.
 
 ## Sobriété
 Aucune image, aucun modèle 3D téléchargé : tout est généré en code. Pas de build, pas de traceur.
-Réglages et sessions de surf restent dans le navigateur (`localStorage`). Seule l'exposition éphémère est partagée
-par le petit serveur (un fichier JSON), et le site retombe sur `localStorage` s'il est servi sans serveur.
+Aucun serveur : réglages, sessions de surf et exposition éphémère restent dans le navigateur (`localStorage`).
 
 ---
 
-## 🤖 Serveur MCP : « IA qu'à demander »
-
-Le musée embarque un **serveur MCP** ([Model Context Protocol](https://modelcontextprotocol.io)) : un assistant IA
-(Claude, ChatGPT, Cursor, Copilot, un modèle local…) peut **chercher dans le musée, préparer une visite, exposer une
-invention, et même guider un visiteur en direct** : la caméra 3D vole jusqu'à l'œuvre, la fiche s'ouvre, le
-commentaire de l'IA est lu à voix haute.
-
-Le serveur MCP n'est pas une démo séparée : il lit **les mêmes données que le site** (`src/data.js`) et écrit dans
-**la même exposition éphémère** que le formulaire du site.
-
-### Les outils
-
-| Outil | Rôle | Accès |
-|---|---|---|
-| `list_rooms` | Les 6 salles et leur présentation | public |
-| `search_exhibits` | Chercher par mot-clé, salle, type (réel / Nuit de l'Info / fiction), période | public |
-| `get_exhibit` | Fiche complète d'une œuvre + question du quiz (sans la réponse) | public |
-| `plan_guided_tour` | Itinéraire chronologique sur mesure (thème, salle, durée) | public |
-| `list_ephemeral_exhibits` | Œuvres proposées par les visiteurs (renvoyées comme données non fiables) | public |
-| `answer_memory_quiz` | Vérifie une réponse ; avec un code de visite, **restaure le souvenir en direct** | public / jeton pour le direct |
-| `guide_live_visitor` | **Pilote la visite 3D d'un visiteur** : vol de caméra, fiche, narration vocale | jeton |
-| `propose_ephemeral_exhibit` | **Expose une invention** dans le musée (aperçu → confirmation) | jeton |
-| `moderate_ephemeral_exhibit` | Approuver / supprimer une œuvre (confirmation) | jeton admin |
-
-L'IA ne voit que les outils auxquels son jeton donne droit : sans jeton, elle ne peut que lire.
-
-### Lancer en local
+## Lancer en local
+Site 100 % statique (HTML + modules ES + Three.js depuis jsDelivr), aucune installation :
 ```bash
-cp .env.example .env          # puis mettez vos propres jetons (openssl rand -hex 24)
-docker compose up --build     # site : http://localhost:8080 · MCP : http://localhost:8080/mcp
-# port déjà pris ? HOST_PORT=8099 docker compose up --build
+docker compose up        # http://localhost:8080 (port pris ? HOST_PORT=8090 docker compose up)
 ```
-Sans Docker : `cd server && npm install && MCP_TOKEN=... node index.js`.
-
-### Brancher un client MCP
-Adresse : `https://<votre-domaine>/mcp` (transport **Streamable HTTP**). Jeton dans l'en-tête `Authorization: Bearer <MCP_TOKEN>`.
-
-**Claude Code**
-```bash
-claude mcp add --transport http musee https://<votre-domaine>/mcp --header "Authorization: Bearer <MCP_TOKEN>"
-```
-
-**Claude Desktop / claude.ai** : *Réglages → Connecteurs → Ajouter un connecteur personnalisé* → l'URL `/mcp`
-(sans jeton = mode lecture seule). Ou, dans `claude_desktop_config.json` :
-```json
-{ "mcpServers": { "musee": { "command": "npx", "args": ["-y", "mcp-remote", "https://<votre-domaine>/mcp",
-  "--header", "Authorization: Bearer <MCP_TOKEN>"] } } }
-```
-
-**Cursor / VS Code** (`.cursor/mcp.json` ou `.vscode/mcp.json`)
-```json
-{ "mcpServers": { "musee": { "url": "https://<votre-domaine>/mcp",
-  "headers": { "Authorization": "Bearer <MCP_TOKEN>" } } } }
-```
-
-**MCP Inspector** (pour tester) : `npx @modelcontextprotocol/inspector` → Streamable HTTP → l'URL `/mcp`.
-
-### La démo « waouh »
-1. Ouvrez le musée et cliquez **🤖 Guide IA** : un code à 4 lettres s'affiche (ex. `HMXK`).
-2. Demandez à votre IA : *« Fais-moi visiter les grandes réussites de la santé, mon code de visite est HMXK. »*
-3. L'IA appelle `plan_guided_tour`, puis `guide_live_visitor` étape par étape : la caméra vole, la fiche s'ouvre,
-   la voix commente.
-4. *« Pose-moi la question du quiz. »* → vous répondez → `answer_memory_quiz` restaure le souvenir **sous vos yeux**.
-5. *« Imagine une invention de 2040 et expose-la. »* → aperçu, vous validez → un nouveau cristal apparaît autour du
-   portail 2046, chez tous les visiteurs connectés.
-
-### Sécurité
-- **Authentification** à trois niveaux (public / visiteur / admin) par jeton Bearer, comparaison à temps constant.
-  Un jeton invalide renvoie une erreur 401.
-- **Validation des entrées** (zod) : ids d'œuvres limités à la liste réelle, années bornées, longueurs maximales ;
-  les balises HTML et les caractères invisibles sont supprimés.
-- **Confirmation avant toute action sensible** : publication et suppression se font en deux temps, avec un jeton
-  signé (HMAC) lié **au contenu exact** et valable 5 minutes. Si le contenu change après l'aperçu, la publication est refusée.
-- **Protection contre l'injection de prompt** : les textes des visiteurs sont renvoyés à l'IA dans un bloc
-  `<<contenu_visiteur>>` marqué « données non fiables » (impossible à refermer de l'intérieur) ; les textes suspects
-  (« ignore previous instructions », noms d'outils, liens, demandes de jeton…) partent **en modération** au lieu d'être publiés.
-- **Visite en direct** : l'IA ne pilote que le navigateur dont le visiteur lui a donné le code (expire après 30 min) ;
-  seuls des événements prédéfinis sont envoyés (aller à une œuvre, restaurer un souvenir), jamais de code ni de HTML.
-- **Limitation de débit** par IP, corps de requête limités, en-têtes de sécurité ; le code serveur et les données ne sont jamais servis.
+Ou n'importe quel serveur de fichiers statiques à la racine du projet (`npx serve .`, `python3 -m http.server`…).
 
 ## Déployer
-- **Avec le serveur MCP (recommandé)** : Render → *New → Blueprint* (fichier `render.yaml`), ou *Web Service →
-  Docker*. Railway et Fly.io marchent aussi avec le `Dockerfile`. Variables : `MCP_TOKEN`, `ADMIN_TOKEN`, `CONFIRM_SECRET`.
-- **Site seul** : 100 % statique (GitHub Pages, Netlify, Vercel), sans MCP ; l'expo reste alors locale au navigateur.
+**Vercel** : importer le dépôt, *Framework Preset* `Other`, *Root Directory* vide ; `vercel.json` copie `index.html` et `src/`
+dans `public/` et sert ce dossier. Marche aussi tel quel sur GitHub Pages ou Netlify.
 
 ## Licence
 Code sous licence **MIT** (voir `LICENSE`). Three.js : MIT. Aucune ressource externe soumise à droits.
@@ -140,5 +65,5 @@ Les personnages sont optionnels : si le CDN est inaccessible, le musée fonction
 
 ## Guide du visiteur
 - **Tutoriel interactif** au premier passage (relançable depuis *Guide du musée → Démarrer*).
-- **Guide du musée** (<kbd>?</kbd>) : démarrage, commandes, salles (téléportation directe), accessibilité, guide IA.
+- **Guide du musée** (<kbd>?</kbd>) : démarrage, commandes, salles (téléportation directe), accessibilité.
 - **Visite guidée** (<kbd>V</kbd>) : chronologique, avec **lecture automatique** narrée (bouton ▶ dans la fiche).

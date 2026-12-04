@@ -343,108 +343,21 @@ export function createUI(api) {
     }));
   }
 
-  // ---------- exposition éphémère
-  // Partagée via le serveur (/api/expo) : les visiteurs ET les IA (MCP) y exposent.
-  // Si le site est servi en statique sans serveur, on retombe sur le localStorage.
+  // ---------- exposition éphémère (gardée dans le navigateur du visiteur)
   const EXPO = 'musee2046.expo';
-  const loadLocal = () => JSON.parse(localStorage.getItem(EXPO) || '[]');
-  let shared = null; // null = inconnu, false = pas de serveur, true = serveur disponible
-  async function loadExpo() {
-    if (shared !== false) {
-      try {
-        const r = await fetch('/api/expo', { headers: { Accept: 'application/json' } });
-        if (!r.ok) throw new Error(r.status);
-        shared = true;
-        return await r.json();
-      } catch { shared = false; }
-    }
-    return loadLocal();
-  }
-  async function renderExpo() {
-    const list = await loadExpo();
-    $('#expo-list').innerHTML = list.length ? list.slice().reverse().map(x => `<li><strong>${esc(x.year)} — ${esc(x.title)}</strong>${x.source === 'ia' ? ' <span class="badge-ia">🤖 proposé via IA</span>' : ''}<br>${esc(x.text)}<br><small>Proposé par ${esc(x.author || 'Anonyme')}</small></li>`).join('') : '<li>Aucune œuvre pour l\'instant : soyez la première ou le premier !</li>';
+  const loadExpo = () => { try { return JSON.parse(localStorage.getItem(EXPO) || '[]'); } catch { return []; } };
+  function renderExpo() {
+    const list = loadExpo();
+    $('#expo-list').innerHTML = list.length ? list.slice().reverse().map(x => `<li><strong>${esc(x.year)} — ${esc(x.title)}</strong><br>${esc(x.text)}<br><small>Proposé par ${esc(x.author || 'Anonyme')}</small></li>`).join('') : '<li>Aucune œuvre pour l\'instant : soyez la première ou le premier !</li>';
     api.onExpo(list.length);
   }
-  $('#expo-form').addEventListener('submit', async e => {
+  $('#expo-form').addEventListener('submit', e => {
     e.preventDefault();
     const form = e.target, f = new FormData(form);
-    const item = { title: f.get('title'), year: +f.get('year'), text: f.get('text'), author: f.get('author') };
-    if (shared !== false) {
-      try {
-        const r = await fetch('/api/expo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item) });
-        const res = await r.json();
-        if (!r.ok) return toast(res.error || "Impossible d'exposer cette œuvre");
-        form.reset(); await renderExpo();
-        return toast(res.status === 'pending' ? 'Merci ! Votre œuvre sera visible après modération.' : 'Votre souvenir est exposé ✨');
-      } catch { shared = false; }
-    }
-    const list = loadLocal(); list.push(item);
+    const list = loadExpo(); list.push({ title: f.get('title'), year: +f.get('year'), text: f.get('text'), author: f.get('author') });
     localStorage.setItem(EXPO, JSON.stringify(list)); form.reset(); renderExpo(); toast('Votre souvenir est exposé ✨');
   });
-  loadExpo().then(l => api.onExpo(l.length));
-
-  // ---------- visite guidée par une IA (serveur MCP)
-  // Le visiteur ouvre une session et reçoit un code ; l'IA, via l'outil MCP guide_live_visitor,
-  // envoie des événements prédéfinis (aller à une œuvre, restaurer un souvenir). Aucun code n'est exécuté.
-  let live = null; // { code, es }
-  const bubble = $('#ai-bubble');
-  function showBubble(text) {
-    if (!text) { bubble.hidden = true; return; }
-    bubble.textContent = text; bubble.hidden = false;
-    clearTimeout(showBubble.t); showBubble.t = setTimeout(() => (bubble.hidden = true), 12000 + text.length * 60);
-  }
-  function setLiveStatus(msg) { $('#live-status').textContent = msg; }
-  function findEx(id) { return api.exhibits.find(x => x.data.id === id); }
-  async function startLive() {
-    openOverlay('#live');
-    if (live) return;
-    $('#live-code').textContent = $('#live-code-2').textContent = '····';
-    setLiveStatus('Connexion au musée…');
-    let code;
-    try {
-      const r = await fetch('/api/live/session', { method: 'POST' });
-      if (!r.ok) throw new Error((await r.json()).error);
-      ({ code } = await r.json());
-    } catch (err) {
-      return setLiveStatus(`Guide IA indisponible : ${err.message || 'serveur injoignable (site statique ?)'}`);
-    }
-    const es = new EventSource(`/api/live/${code}`);
-    live = { code, es };
-    $('#live-code').textContent = $('#live-code-2').textContent = code;
-    $('#hud-live').classList.add('on');
-    es.addEventListener('hello', () => setLiveStatus("✅ Prêt : en attente des instructions de l'IA."));
-    es.addEventListener('goto', ev => {
-      const { exhibit, narration } = JSON.parse(ev.data);
-      const ex = findEx(exhibit); if (!ex) return;
-      $('#live').hidden = true; $('#intro').hidden = true;
-      hideIntro(); api.start(); closePanel();
-      api.goToExhibit(ex, () => {
-        openExhibit(ex);
-        showBubble(narration);
-        if (narration) speak(narration); else if (!S.tts) speak(`${ex.data.title}. ${ex.data.text}`);
-      });
-    });
-    es.addEventListener('restore', ev => {
-      const ex = findEx(JSON.parse(ev.data).exhibit); if (!ex) return;
-      api.restore(ex); if (current === ex) renderText();
-    });
-    es.addEventListener('expo', ev => {
-      const { count, title } = JSON.parse(ev.data);
-      api.onExpo(count); if (title) toast(`✨ Nouvelle œuvre exposée : ${title}`);
-      if (!$('#expo').hidden) renderExpo();
-    });
-    es.onerror = () => {
-      if (es.readyState === EventSource.CLOSED) { stopLive(); setLiveStatus('Visite IA terminée ou expirée.'); toast('Visite IA terminée'); }
-      else setLiveStatus('Connexion perdue, reconnexion…');
-    };
-  }
-  function stopLive() {
-    live?.es.close(); live = null;
-    $('#hud-live').classList.remove('on'); showBubble('');
-  }
-  $('#btn-live').addEventListener('click', startLive);
-  $('#hud-live').addEventListener('click', startLive);
-  $('#live-stop').addEventListener('click', () => { stopLive(); closeOverlay($('#live')); toast('Visite IA arrêtée'); });
+  api.onExpo(loadExpo().length);
 
   // ---------- frise chronologique
   const tl = $('#timeline');

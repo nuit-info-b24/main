@@ -8,27 +8,27 @@
   <meta name="description" content="Un musée 3D, libre et accessible, des inventions et découvertes de 2006 à 2046. Nuit de l'Info 2026." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%230b0d1f'/><path d='M21 8a9 9 0 1 0 3 11 7 7 0 0 1-3-11z' fill='%23ffd34d'/></svg>" />
   <link rel="preload" href="src/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="src/style.css?v=mx8bdjsd" />
+  <link rel="stylesheet" href="src/style.css?v=mx8c3lih" />
   <script type="importmap">
     { "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
         "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-        "/src/data.js": "/src/data.js?v=mx8bdjsd",
-        "/src/earth.js": "/src/earth.js?v=mx8bdjsd",
-        "/src/earthsplit.js": "/src/earthsplit.js?v=mx8bdjsd",
-        "/src/exhibitscenes.js": "/src/exhibitscenes.js?v=mx8bdjsd",
-        "/src/footage.js": "/src/footage.js?v=mx8bdjsd",
-        "/src/icons.js": "/src/icons.js?v=mx8bdjsd",
-        "/src/main.js": "/src/main.js?v=mx8bdjsd",
-        "/src/models.js": "/src/models.js?v=mx8bdjsd",
-        "/src/news.js": "/src/news.js?v=mx8bdjsd",
-        "/src/people.js": "/src/people.js?v=mx8bdjsd",
-        "/src/quake.js": "/src/quake.js?v=mx8bdjsd",
-        "/src/textures.js": "/src/textures.js?v=mx8bdjsd",
-        "/src/timewarp.js": "/src/timewarp.js?v=mx8bdjsd",
-        "/src/tv.js": "/src/tv.js?v=mx8bdjsd",
-        "/src/ui.js": "/src/ui.js?v=mx8bdjsd",
-        "/src/world.js": "/src/world.js?v=mx8bdjsd"
+        "/src/data.js": "/src/data.js?v=mx8c3lih",
+        "/src/earth.js": "/src/earth.js?v=mx8c3lih",
+        "/src/earthsplit.js": "/src/earthsplit.js?v=mx8c3lih",
+        "/src/exhibitscenes.js": "/src/exhibitscenes.js?v=mx8c3lih",
+        "/src/footage.js": "/src/footage.js?v=mx8c3lih",
+        "/src/icons.js": "/src/icons.js?v=mx8c3lih",
+        "/src/main.js": "/src/main.js?v=mx8c3lih",
+        "/src/models.js": "/src/models.js?v=mx8c3lih",
+        "/src/news.js": "/src/news.js?v=mx8c3lih",
+        "/src/people.js": "/src/people.js?v=mx8c3lih",
+        "/src/quake.js": "/src/quake.js?v=mx8c3lih",
+        "/src/textures.js": "/src/textures.js?v=mx8c3lih",
+        "/src/timewarp.js": "/src/timewarp.js?v=mx8c3lih",
+        "/src/tv.js": "/src/tv.js?v=mx8c3lih",
+        "/src/ui.js": "/src/ui.js?v=mx8c3lih",
+        "/src/world.js": "/src/world.js?v=mx8c3lih"
     } }
   </script>
 </head>
@@ -68,7 +68,6 @@
       </div>
       <div class="actions secondary">
         <button id="btn-text" class="ghost"><span data-icon="book-open"></span>Mode texte accessible</button>
-        <button id="btn-live" class="ghost"><span data-icon="bot"></span>Visite par une IA</button>
         <button id="btn-2046" class="ghost"><span data-icon="tv"></span>Voyage en 2046</button>
         <button id="btn-guide" class="ghost"><span data-icon="circle-help"></span>Guide du musée</button>
       </div>
@@ -92,7 +91,6 @@
     <nav class="hud-actions" aria-label="Actions du musée">
       <button id="hud-2046" class="tb tb-2046" title="Traverser le portail : le journal de 2046"><span data-icon="tv"></span><span class="t">2046</span></button>
       <button id="hud-tour" class="tb" title="Visite guidée (V)"><span data-icon="headphones"></span><span class="t">Visite</span></button>
-      <button id="hud-live" class="tb" title="Laisser une IA vous guider (MCP)"><span data-icon="bot"></span><span class="t">Guide IA</span></button>
       <button id="hud-expo" class="tb" title="Exposition éphémère"><span data-icon="sparkles"></span><span class="t">Expo</span></button>
       <button id="hud-text" class="tb" title="Mode texte (T)"><span data-icon="book-open"></span><span class="t">Texte</span></button>
       <span class="sep" aria-hidden="true"></span>
@@ -263,7 +261,6 @@
         <button role="tab" id="tab-keys" aria-controls="pane-keys" aria-selected="false" tabindex="-1">Commandes</button>
         <button role="tab" id="tab-rooms" aria-controls="pane-rooms" aria-selected="false" tabindex="-1">Salles</button>
         <button role="tab" id="tab-a11y" aria-controls="pane-a11y" aria-selected="false" tabindex="-1">Accessibilité</button>
-        <button role="tab" id="tab-ia" aria-controls="pane-ia" aria-selected="false" tabindex="-1">Guide IA</button>
       </div>
 
       <div role="tabpanel" id="pane-start" aria-labelledby="tab-start" class="pane">
@@ -310,15 +307,6 @@
         <div class="actions left"><button id="guide-settings"><span data-icon="settings"></span>Ouvrir les réglages</button></div>
       </div>
 
-      <div role="tabpanel" id="pane-ia" aria-labelledby="tab-ia" class="pane" hidden>
-        <p>Un assistant IA (Claude, ChatGPT, Cursor…) connecté au serveur <abbr title="Model Context Protocol">MCP</abbr> du musée peut vous faire visiter :
-          il vous déplace d'œuvre en œuvre, commente à voix haute et peut exposer des créations dans l'expo éphémère.</p>
-        <ol class="steps">
-          <li>Cliquez sur <b>Guide IA</b> : un code à 4 caractères s'affiche.</li>
-          <li>Donnez ce code à votre assistant : « Fais-moi visiter la salle des Océans, mon code est … ».</li>
-          <li>Laissez-vous guider. Vous gardez la main à tout moment.</li>
-        </ol>
-      </div>
     </div>
   </section>
 
@@ -336,25 +324,6 @@
     </div>
   </div>
 
-  <!-- ============ VISITE PAR IA (MCP) ============ -->
-  <section id="live" class="overlay" role="dialog" aria-labelledby="l-title" hidden>
-    <div class="card">
-      <button class="close icon-btn" data-close aria-label="Fermer"><span data-icon="x"></span></button>
-      <h2 id="l-title"><span data-icon="bot"></span>Visite guidée par une IA</h2>
-      <p class="lead">Donnez ce code à votre assistant IA (Claude, ChatGPT, Cursor…) connecté au serveur MCP du musée.
-        Il pourra vous faire visiter, commenter les œuvres à voix haute et restaurer vos souvenirs.</p>
-      <p class="live-code" id="live-code" aria-live="polite">····</p>
-      <p class="hint" id="live-status" aria-live="polite">Connexion…</p>
-      <p class="hint">Exemple : « Fais-moi visiter les réussites de la santé, mon code est <span id="live-code-2">····</span> ».</p>
-      <div class="actions">
-        <button class="primary" data-close>Je suis prêt·e</button>
-        <button id="live-stop" class="ghost">Arrêter la visite IA</button>
-      </div>
-    </div>
-  </section>
-
-  <div id="ai-bubble" role="status" aria-live="polite" hidden></div>
-
   <div id="win" class="overlay" role="alertdialog" aria-labelledby="w-title" hidden>
     <div class="card intro-card">
       <div class="brand-mark lg" aria-hidden="true"></div>
@@ -367,6 +336,6 @@
   <div id="toast" role="status" aria-live="polite"></div>
 
   <noscript><p style="padding:2rem;color:#fff">Ce musée nécessite JavaScript et WebGL.</p></noscript>
-  <script type="module" src="src/main.js?v=mx8bdjsd"></script>
+  <script type="module" src="src/main.js?v=mx8c3lih"></script>
 </body>
 </html>

@@ -231,8 +231,6 @@ body.calm .memory.low { animation: none; box-shadow: 0 0 0 3px rgba(255, 107, 14
 .tb .ic { color: var(--muted); }
 .tb:hover .ic { color: var(--text); }
 .hud-actions .sep { width: 1px; height: 20px; background: var(--line); margin: 0 .25rem; }
-#hud-live.on { background: rgba(184, 146, 255, .16); }
-#hud-live.on .ic { color: var(--future); }
 
 /* ---------- Viseur, invite, astuce, toast ---------- */
 #crosshair { position: fixed; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; z-index: 5; pointer-events: none;
@@ -399,14 +397,10 @@ body.light #coach-spot { box-shadow: 0 0 0 9999px rgba(40, 44, 90, .35), 0 0 24p
 #expo-list small { color: var(--muted); }
 
 /* ---------- Visite guidée par une IA (MCP) ---------- */
-.live-code { font: 700 3rem/1.1 ui-monospace, "SFMono-Regular", Menlo, monospace; letter-spacing: .35em; text-align: center;
   color: var(--accent-ink); margin: 1rem 0 .3rem; padding: .7rem; border-radius: var(--r); background: var(--surface-2); border: 1px dashed var(--line-strong); }
-#ai-bubble { position: fixed; left: 1rem; bottom: 5.4rem; z-index: 25; max-width: min(460px, calc(100% - 2rem));
   padding: .85rem 1rem; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--future); box-shadow: var(--shadow);
   -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
-#ai-bubble::before { content: "Guide IA"; display: block; margin-bottom: .2rem; color: var(--future); font-size: .72em; font-weight: 600;
   text-transform: uppercase; letter-spacing: .12em; }
-.badge-ia { color: var(--future); font-size: .85em; }
 
 /* ---------- Petits écrans ---------- */
 @media (max-width: 1100px) { .tb .t { display: none; } .tb { width: 36px; padding: 0; } .hud-left .brand span:last-child { display: none; } }
@@ -417,7 +411,6 @@ body.light #coach-spot { box-shadow: 0 0 0 9999px rgba(40, 44, 90, .35), 0 0 24p
   .grid-form { grid-template-columns: 1fr; }
   .card { padding: 1.3rem 1.2rem; }
   #hint { display: none; }
-  #ai-bubble { bottom: auto; top: 4.4rem; }
 }
 
 /* Bandeau de salle v3 : pastille compacte sous le HUD (ne masque plus les œuvres) */

@@ -1,14 +1,11 @@
+# Lancer le musée en local : docker compose up  →  http://localhost:8080
+# Site 100 % statique : nginx sert index.html et src/ (aucun serveur applicatif).
 services:
   musee:
-    build: .
+    image: nginx:1.27-alpine
     ports:
-      - "${HOST_PORT:-8080}:8080"
-    env_file:
-      - path: .env
-        required: false
+      - "${HOST_PORT:-8080}:80"
     volumes:
-      - musee-data:/data
-    restart: unless-stopped
-
-volumes:
-  musee-data:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./src:/usr/share/nginx/html/src:ro
+      - ./LICENSE:/usr/share/nginx/html/LICENSE:ro
